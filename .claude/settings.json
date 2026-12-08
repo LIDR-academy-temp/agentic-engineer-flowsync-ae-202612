@@ -1,4 +1,14 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(curl *localhost:3333*)",
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run build)"
+    ],
+    "ask": ["Bash(git commit *)"],
+    "deny": ["Bash(git push *)", "Read(./backend/.env)"]
+  },
   "hooks": {
     "PostToolUse": [
       {
