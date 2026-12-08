@@ -10,6 +10,18 @@
     "deny": ["Bash(git push *)", "Read(./backend/.env)"]
   },
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Comprobando tipos del backend...",
+            "timeout": 120,
+            "command": "cd \"$CLAUDE_PROJECT_DIR/backend\" && out=$(npm run typecheck 2>&1) || { printf '%s\\n' \"$out\" | tail -30 >&2; echo 'El backend no compila: arréglalo antes de terminar.' >&2; exit 2; }"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
