@@ -67,10 +67,10 @@ Se trabaja sobre **tu propio fork**, porque sobre el repositorio del curso no ti
 ```bash
 git remote add upstream https://github.com/LIDR-academy/flowsync-ai4devs.git
 git fetch upstream
-git checkout -b s10/start upstream/s10/start
+git checkout -b s3/start upstream/s3/start
 ```
 
-> 🚨 **Esa última línea es la que más se falla, y el error no te va a ayudar.** El formulario de Fork de GitHub trae marcada la casilla de copiar **solo la rama por defecto**, así que tu fork se lleva `main` y nada más. Un `git checkout s10/start` a secas muere con un `did not match any file(s) known to git` que **no menciona al fork por ningún lado**. Y aunque desmarcaras la casilla, un fork es **una foto del momento**: no recibe las ramas que se publiquen después. Traerla de `upstream` es inmune a las dos cosas.
+> 🚨 **Esa última línea es la que más se falla, y el error no te va a ayudar.** El formulario de Fork de GitHub trae marcada la casilla de copiar **solo la rama por defecto**, así que tu fork se lleva `main` y nada más. Un `git checkout s3/start` a secas muere con un `did not match any file(s) known to git` que **no menciona al fork por ningún lado**. Y aunque desmarcaras la casilla, un fork es **una foto del momento**: no recibe las ramas que se publiquen después. Traerla de `upstream` es inmune a las dos cosas.
 
 ### 3. Instálalo y levántalo
 
@@ -102,7 +102,7 @@ make start
 
 ### 5. Crea tu rama
 
-Trabaja en **tu propia rama**, no en `s10/start`. Créala **antes del primer prompt** con este nombre:
+Trabaja en **tu propia rama**, no en `s3/start`. Créala **antes del primer prompt** con este nombre:
 
 ```bash
 git checkout -b motor-<tus-iniciales>
@@ -165,7 +165,7 @@ Cuando la batería de pruebas vuelva a estar en verde, **no des el trabajo por t
 
 ## 📤 Cómo se entrega
 
-1. Entrega desde la rama `motor-<tus-iniciales>` que creaste al dejar el entorno listo, no desde `s10/start`.
+1. Entrega desde la rama `motor-<tus-iniciales>` que creaste al dejar el entorno listo, no desde `s3/start`.
 2. **Guarda tus prompts en un fichero `prompts.md` en la raíz del repositorio.** Ese nombre y esa ubicación no son negociables: es lo que lee la herramienta que revisa las entregas. La rama de partida ya lo trae con su plantilla puesta.
    - **Cada prompt va en su propio bloque de código**, con el modelo y la herramienta que usaste. Escribirlos en una línea suelta no sirve: un prompt real va de dos palabras a diez líneas, y sin delimitador no se sabe dónde acaba uno.
 3. Empuja tu rama a tu fork (`git push -u origin motor-<tus-iniciales>`) y abre el **pull request desde tu fork hacia el repositorio del curso** (`github.com/LIDR-academy/flowsync-ai4devs`; comprueba que el repositorio base que te propone GitHub es ese y no tu fork), con `HALLAZGOS.md` y `prompts.md` dentro.
@@ -198,7 +198,7 @@ Y si el reloj aprieta de verdad, la prioridad es la **parte B**: se escribe igua
 
 ---
 
-## 🎯 Qué te llevas del Módulo 10
+## 🎯 Qué te llevas del Módulo 3
 
 **El modelo mental**: que en esta capa los errores caros **no revientan**: un agente que se inventa el nombre de una columna se estrella al momento, y uno que se inventa un valor devuelve cero filas con la forma correcta y pasa cualquier revisión, porque revisar más despacio no arregla que falte el dato. Que una migración se clasifica por **cómo se deshace**, no por cómo está escrita, y que lo que sobrevive a un cambio de motor es lo que está **en** el esquema, mientras que lo que colgaba de la conexión se pierde sin que nada falle. Que una consulta compleja puede ejecutarse sin un error y estar mal: una unión que multiplica filas infla un total, un mes mal acotado pierde su último día, un marco de ventana por defecto acumula de más, y una consulta correcta puede ser la lenta, cosa que el plan de ejecución dice antes que producción. Y, si leíste las opcionales, que un campo vectorial es **una columna más** de una tabla que ya tienes, con su dimensión formando parte del tipo y su vector caducando en silencio cada vez que cambia el texto del que salió. Que un índice de vectores **no busca, adivina**, y que mezclado con un filtro de negocio devuelve menos filas de las que le pides sin decírselo a nadie. Que buscar por parecido no es una versión mejor de buscar, sino **otra pregunta**: responde a lo que el usuario no supo nombrar, y todo lo que sí sabe nombrar es un filtro, que es más barato y siempre igual. Y que los números de un vector **los produce alguien**, que puede ser tu propia máquina o puede ser un tercero que, en su capa gratuita, se reserva por escrito el derecho a leerlos.
 
