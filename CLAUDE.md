@@ -152,13 +152,7 @@ Detalles que se olvidan:
 
 ### ADR: por qué está hecho así
 
-`docs/adr/NNNN-<slug>.md` guarda las decisiones de arquitectura con su contexto, las alternativas y sus consecuencias. Antes de tocar una zona del sistema, mira si hay un ADR que la gobierne.
-
-| ADR | Decisión | Estado |
-|---|---|---|
-| [0001](docs/adr/0001-openspec-como-fuente-de-verdad.md) | La spec viva de OpenSpec es la fuente de verdad | Figura como reemplazado por el 0002 |
-| [0002](docs/adr/0002-tests-como-fuente-de-verdad-ejecutable.md) | Los tests de integración son la única fuente de verdad ejecutable | **Escenario proyectado**, con fechas de 2027 |
-| [0003](docs/adr/0003-borrado-fisico-de-tareas.md) | Las tareas se borran de forma física, sin `deleted_at` ni papelera | Aceptado |
+`docs/adr/NNNN-<slug>.md` guarda las decisiones de arquitectura con su contexto, las alternativas y sus consecuencias. Antes de tocar una zona del sistema, lista `docs/adr/` y mira si hay un ADR que la gobierne: el nombre del fichero dice de qué trata y la cabecera de cada uno, su estado. No mantengas aquí un índice que lo repita.
 
 - **El 0002 se presenta como un escenario proyectado, no como un hecho.** No des por vigente su regla («ningún cambio entra sin un test que falle antes y pase después») ni la caída del 0001 sin preguntar.
 - **No reabras en silencio una decisión de un ADR aceptado.** Por ejemplo: no metas un borrado lógico «por si acaso» contra el 0003. Si un cambio la contradice, se escribe un ADR nuevo que lo reemplace. El 0003 lista los casos en que tocaría.
