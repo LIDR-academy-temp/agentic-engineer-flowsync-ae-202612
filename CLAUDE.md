@@ -26,7 +26,7 @@ npm run format                                  # prettier --write
 npm run typecheck                               # tsc --noEmit
 ```
 
-Tests (Japa). Dos suites declaradas en `adonisrc.ts`: `unit` (`tests/unit/**/*.spec.ts`, timeout 2s) y `functional` (`tests/functional/**/*.spec.ts`, timeout 30s). Hoy solo hay tests **functional de `auth`** (`tests/functional/auth/`): registro, login, sesión e iniciales. **`tests/unit/` no existe**, y la capability `tasks` no tiene ni un test.
+Tests (Japa). Dos suites declaradas en `adonisrc.ts`: `unit` (`tests/unit/**/*.spec.ts`, timeout 2s) y `functional` (`tests/functional/**/*.spec.ts`, timeout 30s). Hoy solo hay tests **functional**: `tests/functional/auth/` (registro, login, sesión e iniciales) y `tests/functional/tasks/` (`assignee.spec.ts` y `delete.spec.ts`, que cubren 13 de los 134 scenarios de la spec de `tasks`). **`tests/unit/` no existe.**
 
 ```bash
 node ace test unit                    # una suite
@@ -125,6 +125,46 @@ Organización de `src/`:
 - `pages/`, `components/` — pantallas y componentes propios.
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
+
+## Specs (OpenSpec) y ADR
+
+### La spec viva: qué hace el sistema
+
+`openspec/specs/<capability>/spec.md` describe el comportamiento del sistema. Hoy hay dos capabilities: `auth` y `tasks`. Los requisitos se escriben en comportamiento observable (rutas, códigos, datos visibles; nunca clases ni ficheros), con `SHALL` / `NO SHALL`, y cada uno lleva scenarios `WHEN` / `THEN` (con `GIVEN` cuando hace falta un estado previo).
+
+No hay que confundirla con otros dos sitios donde vive intención:
+
+- `docs/prd/` y `docs/backlog/` dicen **qué se quiere** (RF, PA y los criterios `CA-n` de cada historia). La spec dice **qué hace** el sistema. Si discrepan, se corrige con un change, no de palabra.
+- `docs/capabilities/<nombre>/README.md` **no repite la spec**: enlaza a cada requisito y dice dónde está implementado.
+
+**Todo cambio de comportamiento pasa por un change** en `openspec/changes/<slug>/`, con `proposal.md`, `design.md`, `tasks.md` y la delta spec en `specs/<capability>/spec.md`. El flujo es:
+
+1. `/opsx:propose` crea el change. Solo planifica: no toca código.
+2. `/opsx:apply` lo implementa tarea a tarea y marca los checkboxes de `tasks.md`.
+3. `/opsx:archive` sincroniza la delta con la spec viva y mueve el change a `openspec/changes/archive/AAAA-MM-DD-<slug>/`.
+
+Detalles que se olvidan:
+
+- Un `MODIFIED` reescribe el requisito **entero**, con todos sus scenarios. Nada fusiona por ti: copia el bloque completo de la spec viva antes de editarlo.
+- `openspec validate <change> --strict` tiene que pasar antes de dar el change por bueno.
+- Los tests functional citan su requisito en la cabecera del grupo y llevan **un test por scenario**. Es lo que permite leer la spec y saber qué falta.
+- El subagente `adversarial-reviewer` contrasta los cambios contra la spec viva, así que una spec desactualizada hace que el review falle por el motivo equivocado.
+
+### ADR: por qué está hecho así
+
+`docs/adr/NNNN-<slug>.md` guarda las decisiones de arquitectura con su contexto, las alternativas y sus consecuencias. Antes de tocar una zona del sistema, mira si hay un ADR que la gobierne.
+
+| ADR | Decisión | Estado |
+|---|---|---|
+| [0001](docs/adr/0001-openspec-como-fuente-de-verdad.md) | La spec viva de OpenSpec es la fuente de verdad | Figura como reemplazado por el 0002 |
+| [0002](docs/adr/0002-tests-como-fuente-de-verdad-ejecutable.md) | Los tests de integración son la única fuente de verdad ejecutable | **Escenario proyectado**, con fechas de 2027 |
+| [0003](docs/adr/0003-borrado-fisico-de-tareas.md) | Las tareas se borran de forma física, sin `deleted_at` ni papelera | Aceptado |
+
+- **El 0002 se presenta como un escenario proyectado, no como un hecho.** No des por vigente su regla («ningún cambio entra sin un test que falle antes y pase después») ni la caída del 0001 sin preguntar.
+- **No reabras en silencio una decisión de un ADR aceptado.** Por ejemplo: no metas un borrado lógico «por si acaso» contra el 0003. Si un cambio la contradice, se escribe un ADR nuevo que lo reemplace. El 0003 lista los casos en que tocaría.
+- **El contexto y la decisión de un ADR aceptado no se reescriben.** Al reemplazarlo solo se actualiza su estado, enlazando al nuevo; lo demás se conserva tal como se escribió, como hace el 0001.
+- **Un ADR nuevo nace en estado «Propuesto»** y lo acepta el usuario, no Claude. El 0003 usa formato MADR (contexto y problema, opciones, decisión, consecuencias positivas y negativas, cuándo reemplazarlo). Lo que no se pueda comprobar en el repo se marca como (supuesto).
+- **Si un change toma una decisión de arquitectura**, déjala en su `design.md` con la alternativa descartada. Si va a condicionar trabajo futuro, propón además un ADR.
 
 ## Reglas de proceso
 - La rama es por unidad de trabajo, no por petición. Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo —cualquiera que no sea `main` ni una `sN/*`—, sigue en ella en vez de crear otra. Solo desde `main` o desde una `sN/*` se crea una nueva (`git checkout -b feat/<slug>`). Nunca commitear directo en `main` ni en una `sN/*`.
