@@ -26,3 +26,11 @@ make start   # levanta backend (:3333) y frontend (:5173) a la vez
 - Backend en `http://localhost:3333`.
 - Frontend en `http://localhost:5173`. Apunta al backend por defecto; para cambiarlo, ajusta `VITE_API_URL` en `frontend/.env`.
  
+
+## Variables de entorno y seguridad
+
+- Cada servicio documenta sus variables en un `.env.example` (`backend/.env.example` y `frontend/.env.example`), con valores ficticios.
+- `make setup` copia esos archivos a `.env`. Si prefieres hacerlo a mano: `cp backend/.env.example backend/.env` y `cp frontend/.env.example frontend/.env`.
+- Los `.env` reales están en `.gitignore`: nunca los subas al repositorio.
+- No incluyas claves API, tokens, contraseñas ni datos reales de usuarios en el código, en los commits ni en los `.env.example`.
+- Si añades una variable nueva, documéntala en el `.env.example` correspondiente con un valor ficticio.
