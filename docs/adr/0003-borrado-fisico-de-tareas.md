@@ -1,6 +1,6 @@
 # 3. Las tareas se borran de forma física, sin papelera ni marca de borrado
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 - **Decisores:** pendiente de quien lo acepte
 - **Origen:** decisión 1 del `design.md` del change
