@@ -5,7 +5,7 @@ apuntar algo cuesta escribir un título y donde el responsable y el estado de ca
 abrir nada.
 
 > **Dónde está la verdad.** Las reglas de esta capability viven en
-> **[`openspec/specs/tasks/spec.md`](../../../openspec/specs/tasks/spec.md)** — 32 requisitos, 124
+> **[`openspec/specs/tasks/spec.md`](../../../openspec/specs/tasks/spec.md)** — 36 requisitos, 136
 > scenarios— y este README **no las repite**: enlaza a cada una y dice dónde está implementada. Lo que
 > sí describe de primera mano es lo que se lee del código: qué rutas existen, qué acepta cada una y
 > cómo se arranca y se prueba todo en local. Si algo de aquí y la spec no concuerdan, manda la spec
@@ -25,8 +25,25 @@ de `POST /api/v1/auth/login` o de `POST /api/v1/auth/signup`.
 | `PATCH /tasks/:id/status` | `{ "status": "pending \| in_progress \| done" }` | [`TaskStatusesController.update`](../../../backend/app/controllers/task_statuses_controller.ts) | `200` · la tarea ya cambiada |
 | `PUT /tasks/:id/due-date` | `{ "dueDate": "AAAA-MM-DD" \| null, "today": "AAAA-MM-DD" }` | [`TaskDueDatesController.update`](../../../backend/app/controllers/task_due_dates_controller.ts) | `200` · la tarea con vencimiento |
 
+| `DELETE /tasks/:id` | — | [`TasksController.destroy`](../../../backend/app/controllers/tasks_controller.ts) | `204` · sin cuerpo; `404` si la tarea no existe |
+
 Toda respuesta va envuelta en `{ "data": ... }` por el serializer de
-[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts).
+[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts), **salvo el `204` de
+`DELETE /tasks/:id`, que no lleva cuerpo.**
+
+### Borrar una tarea
+
+`DELETE /tasks/:id` destruye la tarea: es un **borrado físico**, sin papelera ni columna
+`deleted_at`, y no hay ninguna operación que la recupere. Cualquier cuenta con sesión puede borrar
+cualquier tarea, sea o no la responsable.
+
+- **La API no pide confirmación.** Un `DELETE` con un token válido borra y ya. La confirmación es una
+  protección de la interfaz (CA-4 a CA-7 de la historia) y llega en otro change: hasta entonces,
+  quien llame a la API directamente borra sin que nada le pregunte.
+- **El `401` va antes que el `404`**: sin sesión no se distingue si la tarea existe.
+- **Borrar dos veces la misma tarea** da `204` la primera vez y `404` la segunda, con la misma forma
+  de error que el resto de rutas de tarea, nunca un `5xx`. Se resuelve con una sola consulta y es el
+  número de filas afectadas lo que decide, así que también vale para dos borrados simultáneos.
 
 ### Dos formas de tarea, no una
 
@@ -58,10 +75,10 @@ recorta a `id`, `fullName` e `initials` — nunca el email.
 
 ### El contrato, servido
 
-Las cinco operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
+Las seis operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
 controladores, así que el documento servido en **`/api.json`** (y la interfaz en `/api`) lleva el
 parámetro `status` con sus tres valores, el `today` obligatorio, los cuerpos de las escrituras y los
-códigos `200`/`201`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
+códigos `200`/`201`/`204`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
 
 Las formas que se repiten viven en
 [`backend/app/openapi/schemas.ts`](../../../backend/app/openapi/schemas.ts) y se publican en
@@ -96,6 +113,10 @@ qué exige cada una, se abre el enlace de la derecha.
 | La lista no lleva vencimiento | Dos transformers separados, no uno con campos opcionales | [La lista no lleva el vencimiento](../../../openspec/specs/tasks/spec.md#requirement-la-lista-no-lleva-el-vencimiento) |
 | Acotar por estado | `listTasksValidator` y la rama de `TasksController.index` | [Acotar la lista por estado](../../../openspec/specs/tasks/spec.md#requirement-acotar-la-lista-por-estado) |
 | Filtro válido sin resultados ≠ filtro inválido | **Sin cumplir hoy.** `listTasksValidator` declara `status: vine.string().optional()`, no un `vine.enum`, así que un estado inventado no se rechaza: llega al `where` y sale como lista vacía, que es justo lo que el requisito prohíbe. El comentario de `TasksController.index` afirma lo contrario | [Un estado que no existe se rechaza, no se responde vacío](../../../openspec/specs/tasks/spec.md#requirement-un-estado-que-no-existe-se-rechaza-no-se-responde-vacío) |
+| Borrar una tarea, sea de quien sea | `TasksController.destroy` · una sola consulta `DELETE`, sin comparar `assigneeId` | [Borrado de cualquier tarea](../../../openspec/specs/tasks/spec.md#requirement-borrado-de-cualquier-tarea) |
+| Borrado físico, sin papelera | `TasksController.destroy`; sin columna `deleted_at` ni migración | [El borrado no tiene vuelta atrás](../../../openspec/specs/tasks/spec.md#requirement-el-borrado-no-tiene-vuelta-atrás) |
+| Borrar exige sesión | `.use(middleware.auth())` sobre el grupo · `start/routes.ts` | [Borrar exige sesión iniciada](../../../openspec/specs/tasks/spec.md#requirement-borrar-exige-sesión-iniciada) |
+| Borrar lo ya borrado es `404`, no un fallo | `TasksController.destroy`: lanza `E_ROW_NOT_FOUND` si el borrado afectó 0 filas | [Borrar lo que ya no existe no es un fallo del sistema](../../../openspec/specs/tasks/spec.md#requirement-borrar-lo-que-ya-no-existe-no-es-un-fallo-del-sistema) |
 
 En el frontend, la capability vive en [`pages/tasks-page.tsx`](../../../frontend/src/pages/tasks-page.tsx),
 [`pages/task-page.tsx`](../../../frontend/src/pages/task-page.tsx),
@@ -125,10 +146,11 @@ node ace test --tests="el responsable llega con su nombre y sus iniciales"
 ```
 
 Los tests de esta capability están en
-[`backend/tests/functional/tasks/`](../../../backend/tests/functional/tasks/). **Hoy solo hay uno**,
-`assignee.spec.ts`, que cubre 3 de los 124 scenarios de la spec: los del requisito *Lo que cada tarea
-muestra de su responsable*. Todo lo demás está sin cubrir, así que el verde de la suite **no** es
-señal de que la capability cumpla su spec.
+[`backend/tests/functional/tasks/`](../../../backend/tests/functional/tasks/). **Hoy hay dos**:
+`assignee.spec.ts`, que cubre 3 scenarios, los del requisito *Lo que cada tarea muestra de su
+responsable*, y `delete.spec.ts`, que cubre los 13 de los cuatro requisitos de borrado. Todo lo
+demás está sin cubrir, así que el verde de la suite **no** es señal de que la capability cumpla su
+spec.
 
 Dos cosas que hay que saber antes de escribir un test aquí:
 

@@ -6,6 +6,7 @@ import {
   toCalendarDay,
 } from '#validators/task'
 import type { HttpContext } from '@adonisjs/core/http'
+import { errors } from '@adonisjs/lucid'
 import TaskTransformer from '#transformers/task_transformer'
 import TaskDetailTransformer from '#transformers/task_detail_transformer'
 import {
@@ -172,5 +173,56 @@ export default class TasksController {
     // `response.created()` deja la respuesta con el cuerpo vacío.
     response.status(201)
     return serialize(TaskTransformer.transform(task))
+  }
+
+  /**
+   * Borrar es destruir: la fila sale de `tasks` y no queda papelera, columna
+   * `deleted_at` ni nada que la recupere. Un borrado lógico guardaría un dato
+   * que el producto afirma que no existe y obligaría a filtrarlo en cada
+   * lectura; cualquier consulta que lo olvidara resucitaría tareas borradas.
+   *
+   * Cualquier persona con sesión puede borrar cualquier tarea, sea o no la
+   * responsable: no se compara `assigneeId` con quien pide el borrado.
+   *
+   * Se borra con una sola consulta y es el número de filas afectadas lo que
+   * decide entre `204` y `404`. Hacerlo en dos pasos (`findOrFail` y luego
+   * `delete()`) dejaría una ventana en la que dos borrados simultáneos pasan
+   * ambos la búsqueda: `Model.delete()` no devuelve nada, así que el segundo
+   * no se enteraría de que no había nada que borrar y también daría `204`.
+   * Cuando no hay fila, el `404` es el mismo `E_ROW_NOT_FOUND` que lanza
+   * `findOrFail` en las demás rutas, y por eso sale con la misma forma.
+   *
+   * La confirmación del borrado es cosa de la interfaz: esta ruta no la pide.
+   */
+  @ApiOperation({
+    summary: 'Borrar una tarea',
+    description:
+      'Borra la tarea de forma definitiva: no hay papelera ni forma de recuperarla. Cualquier cuenta con sesión borra cualquier tarea, sea o no la responsable. La API no pide confirmación; esa protección es de la interfaz. Borrar dos veces la misma tarea da `204` la primera vez y `404` la segunda.',
+  })
+  @ApiResponse({
+    status: 204,
+    description: 'La tarea se ha borrado. No hay cuerpo.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Falta el token o no es válido. No se borra nada, exista o no la tarea.',
+    type: () => ErrorResponse,
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      'No existe ninguna tarea con ese identificador, por ejemplo porque otra persona la borró antes. No es un fallo del sistema.',
+    type: () => ErrorResponse,
+  })
+  async destroy({ params, response }: HttpContext) {
+    // Comprobado contra Lucid 22: el borrado por consulta resuelve a un array
+    // con el número de filas afectadas (`[1]` o `[0]`), no a un número suelto.
+    const [borradas] = await Task.query().where('id', params.id).delete()
+
+    if (borradas === 0) {
+      throw new errors.E_ROW_NOT_FOUND(Task)
+    }
+
+    response.noContent()
   }
 }
