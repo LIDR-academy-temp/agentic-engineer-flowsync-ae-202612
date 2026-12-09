@@ -9,7 +9,7 @@ FlowSync: proyecto de práctica del curso (gestión de tareas en equipo). Monore
 - `backend/` — API AdonisJS 7 + Lucid 22 + PostgreSQL 18 (Docker), escucha en `http://localhost:3333`
 - `frontend/` — React 19 + Vite 8, escucha en `http://localhost:5173`
 
-La rama `s1/start` es el punto de partida de los alumnos; `main` es la base del repo cliente.
+Cada rama `sN/start` es el punto de partida de la sesión N (esta es `s3/start`); `main` es la base del repo cliente.
 
 ## Comandos
 

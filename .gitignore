@@ -25,6 +25,6 @@ coverage/
 .vscode/
 .idea/
 
-# Informes de `claude plugin eval` (rama s8/start-setup)
+# Informes de `claude plugin eval` (rama s3/start)
 evals/results/
 eval-harness/evals/results/

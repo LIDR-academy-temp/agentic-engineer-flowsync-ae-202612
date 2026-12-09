@@ -1,6 +1,6 @@
-# `assets/suite-evals` — la suite de evals del Módulo 8
+# `assets/suite-evals` — la suite de evals
 
-Viaja en la rama **`s8/start-setup`** del repo del alumno, ya montada en `eval-harness/`: el mentor no copia nada en clase, y el alumno tiene después el mismo entorno. Se lanza desde su raíz (`eval-harness/`).
+Viaja en la rama **`s3/start`** del repo del alumno, ya montada en `eval-harness/`: el mentor no copia nada en clase, y el alumno tiene después el mismo entorno. Se lanza desde su raíz (`eval-harness/`).
 
 ⚠️ **Tiene que vivir un nivel por debajo de la raíz del proyecto.** `fixture-repo.sh` toma el árbol de FlowSync de la carpeta de arriba. Y no la copies una segunda vez dentro del mismo repo: `claude plugin eval .` recorre las subcarpetas, encuentra todas las copias y **mide cada caso una vez por copia** (medido el 2026-09-21 con tres copias: 12 ejecuciones y 623 s donde tocaban 4, y tres filas `commit-skill` que el informe no distingue).
 
