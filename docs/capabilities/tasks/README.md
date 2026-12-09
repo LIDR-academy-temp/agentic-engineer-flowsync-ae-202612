@@ -5,7 +5,7 @@ apuntar algo cuesta escribir un título y donde el responsable y el estado de ca
 abrir nada.
 
 > **Dónde está la verdad.** Las reglas de esta capability viven en
-> **[`openspec/specs/tasks/spec.md`](../../../openspec/specs/tasks/spec.md)** — 32 requisitos, 124
+> **[`openspec/specs/tasks/spec.md`](../../../openspec/specs/tasks/spec.md)** — 35 requisitos, 134
 > scenarios— y este README **no las repite**: enlaza a cada una y dice dónde está implementada. Lo que
 > sí describe de primera mano es lo que se lee del código: qué rutas existen, qué acepta cada una y
 > cómo se arranca y se prueba todo en local. Si algo de aquí y la spec no concuerdan, manda la spec
@@ -24,9 +24,11 @@ de `POST /api/v1/auth/login` o de `POST /api/v1/auth/signup`.
 | `GET /tasks/:id` | `today=AAAA-MM-DD` en query, **obligatorio** | [`TasksController.show`](../../../backend/app/controllers/tasks_controller.ts) | `200` · la tarea con vencimiento |
 | `PATCH /tasks/:id/status` | `{ "status": "pending \| in_progress \| done" }` | [`TaskStatusesController.update`](../../../backend/app/controllers/task_statuses_controller.ts) | `200` · la tarea ya cambiada |
 | `PUT /tasks/:id/due-date` | `{ "dueDate": "AAAA-MM-DD" \| null, "today": "AAAA-MM-DD" }` | [`TaskDueDatesController.update`](../../../backend/app/controllers/task_due_dates_controller.ts) | `200` · la tarea con vencimiento |
+| `DELETE /tasks/:id` | — | [`TasksController.destroy`](../../../backend/app/controllers/tasks_controller.ts) | `204` · sin cuerpo |
 
-Toda respuesta va envuelta en `{ "data": ... }` por el serializer de
-[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts).
+Toda respuesta con cuerpo va envuelta en `{ "data": ... }` por el serializer de
+[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts). La excepción es
+`DELETE /tasks/:id`, que responde `204` sin cuerpo: no devuelve la tarea que acaba de dejar de existir.
 
 ### Dos formas de tarea, no una
 
@@ -58,10 +60,14 @@ recorta a `id`, `fullName` e `initials` — nunca el email.
 
 ### El contrato, servido
 
-Las cinco operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
+Las seis operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
 controladores, así que el documento servido en **`/api.json`** (y la interfaz en `/api`) lleva el
 parámetro `status` con sus tres valores, el `today` obligatorio, los cuerpos de las escrituras y los
-códigos `200`/`201`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
+códigos `200`/`201`/`204`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
+
+Una limitación de `@foadonis/openapi`: su generador emite siempre un `content` para cada respuesta,
+así que el `204` del borrado aparece con un `application/json` de esquema vacío. La descripción de
+esa respuesta dice que no lleva cuerpo, y el servidor no lo envía.
 
 Las formas que se repiten viven en
 [`backend/app/openapi/schemas.ts`](../../../backend/app/openapi/schemas.ts) y se publican en
@@ -88,12 +94,15 @@ qué exige cada una, se abre el enlace de la derecha.
 | Qué se ve del responsable | `TaskAssigneeTransformer` | [Lo que cada tarea muestra de su responsable](../../../openspec/specs/tasks/spec.md#requirement-lo-que-cada-tarea-muestra-de-su-responsable) |
 | Los tres estados | `TASK_STATUSES` · `models/task.ts`, y `updateTaskStatusValidator` con `vine.enum` | [Tres estados fijos](../../../openspec/specs/tasks/spec.md#requirement-tres-estados-fijos) |
 | Cambiar de estado, sin permisos por responsable | `TaskStatusesController.update` | [Cambio de estado de cualquier tarea](../../../openspec/specs/tasks/spec.md#requirement-cambio-de-estado-de-cualquier-tarea) |
-| Sesión obligatoria | `.use(middleware.auth())` sobre el grupo · `start/routes.ts` | [Las tareas exigen sesión](../../../openspec/specs/tasks/spec.md#requirement-las-tareas-exigen-sesión) |
+| Sesión obligatoria, también para borrar | `.use(middleware.auth())` sobre el grupo · `start/routes.ts` | [Las tareas exigen sesión](../../../openspec/specs/tasks/spec.md#requirement-las-tareas-exigen-sesión) |
 | Fecha de vencimiento opcional | Columna `due_date` nulable · [`database/migrations/`](../../../backend/database/migrations/) | [Fecha de vencimiento opcional](../../../openspec/specs/tasks/spec.md#requirement-fecha-de-vencimiento-opcional) |
 | Poner, cambiar y quitar la fecha | `setTaskDueDateValidator` (con `dueDate` nulable) y `TaskDueDatesController.update` | [Fijar, cambiar y retirar la fecha de vencimiento](../../../openspec/specs/tasks/spec.md#requirement-fijar-cambiar-y-retirar-la-fecha-de-vencimiento) |
 | Cuándo una tarea está vencida | `Task.isOverdueOn()` · `models/task.ts` — **única definición del sistema** | [Cuándo una tarea está vencida](../../../openspec/specs/tasks/spec.md#requirement-cuándo-una-tarea-está-vencida) |
 | El día de referencia lo pone quien mira | `taskReferenceDayValidator`, obligatorio y sin valor por defecto | [El día de referencia lo pone quien mira](../../../openspec/specs/tasks/spec.md#requirement-el-día-de-referencia-lo-pone-quien-mira) |
 | La lista no lleva vencimiento | Dos transformers separados, no uno con campos opcionales | [La lista no lleva el vencimiento](../../../openspec/specs/tasks/spec.md#requirement-la-lista-no-lleva-el-vencimiento) |
+| Borrar cualquier tarea, sin permisos por responsable | `TasksController.destroy` | [Borrado de cualquier tarea](../../../openspec/specs/tasks/spec.md#requirement-borrado-de-cualquier-tarea) |
+| Borrado definitivo | `TasksController.destroy` borra la fila: sin columna `deleted_at` ni papelera, y sin ruta para recuperar | [El borrado es definitivo](../../../openspec/specs/tasks/spec.md#requirement-el-borrado-es-definitivo) |
+| Borrar lo que ya no existe | `findOrFail` en `TasksController.destroy`: `404`, nunca un `5xx` | [Borrar una tarea que ya no existe](../../../openspec/specs/tasks/spec.md#requirement-borrar-una-tarea-que-ya-no-existe) |
 | Acotar por estado | `listTasksValidator` y la rama de `TasksController.index` | [Acotar la lista por estado](../../../openspec/specs/tasks/spec.md#requirement-acotar-la-lista-por-estado) |
 | Filtro válido sin resultados ≠ filtro inválido | **Sin cumplir hoy.** `listTasksValidator` declara `status: vine.string().optional()`, no un `vine.enum`, así que un estado inventado no se rechaza: llega al `where` y sale como lista vacía, que es justo lo que el requisito prohíbe. El comentario de `TasksController.index` afirma lo contrario | [Un estado que no existe se rechaza, no se responde vacío](../../../openspec/specs/tasks/spec.md#requirement-un-estado-que-no-existe-se-rechaza-no-se-responde-vacío) |
 
@@ -125,10 +134,16 @@ node ace test --tests="el responsable llega con su nombre y sus iniciales"
 ```
 
 Los tests de esta capability están en
-[`backend/tests/functional/tasks/`](../../../backend/tests/functional/tasks/). **Hoy solo hay uno**,
-`assignee.spec.ts`, que cubre 3 de los 124 scenarios de la spec: los del requisito *Lo que cada tarea
-muestra de su responsable*. Todo lo demás está sin cubrir, así que el verde de la suite **no** es
-señal de que la capability cumpla su spec.
+[`backend/tests/functional/tasks/`](../../../backend/tests/functional/tasks/). **Hoy hay dos**, que
+cubren 13 de los 134 scenarios de la spec:
+
+- `assignee.spec.ts` — los 3 del requisito *Lo que cada tarea muestra de su responsable*.
+- `delete.spec.ts` — los 10 del borrado: *Borrado de cualquier tarea*, *El borrado es definitivo*,
+  *Borrar una tarea que ya no existe* y el scenario *Borrar sin haber entrado* de *Las tareas exigen
+  sesión*.
+
+Todo lo demás está sin cubrir, así que el verde de la suite **no** es señal de que la capability
+cumpla su spec.
 
 Dos cosas que hay que saber antes de escribir un test aquí:
 
@@ -176,6 +191,11 @@ curl -s -X PATCH http://localhost:3333/api/v1/tasks/1/status \
 curl -s -X PUT http://localhost:3333/api/v1/tasks/1/due-date \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"dueDate":"2026-08-19","today":"2026-08-20"}'
+
+# 7. Borrar: 204 sin cuerpo. Repetirlo, o consultarla después, da 404
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE http://localhost:3333/api/v1/tasks/1 -H "Authorization: Bearer $TOKEN"
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE http://localhost:3333/api/v1/tasks/1 -H "Authorization: Bearer $TOKEN"
+curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:3333/api/v1/tasks/1?today=2026-08-20" -H "Authorization: Bearer $TOKEN"
 ```
 
 Ojo: esto **escribe en la base de datos de desarrollo**. Para dejarla como estaba, `node ace
