@@ -48,10 +48,10 @@ Se trabaja sobre **tu propio fork**, porque sobre el repositorio del curso no ti
 ```bash
 git remote add upstream https://github.com/LIDR-academy/flowsync-ai4devs.git
 git fetch upstream
-git checkout -b s11/start upstream/s11/start
+git checkout -b s4/start upstream/s4/start
 ```
 
-> 🚨 **La rama de partida se trae de `upstream`, no de tu fork.** El formulario de Fork de GitHub trae marcada la casilla de copiar **solo la rama por defecto**, así que tu fork se lleva `main` y nada más. Un `git checkout s11/start` a secas moriría con un `did not match any file(s) known to git` que **no menciona al fork por ningún lado**. Y aunque desmarcaras la casilla, un fork es **una foto del momento**: no recibe las ramas que se publiquen después.
+> 🚨 **La rama de partida se trae de `upstream`, no de tu fork.** El formulario de Fork de GitHub trae marcada la casilla de copiar **solo la rama por defecto**, así que tu fork se lleva `main` y nada más. Un `git checkout s4/start` a secas moriría con un `did not match any file(s) known to git` que **no menciona al fork por ningún lado**. Y aunque desmarcaras la casilla, un fork es **una foto del momento**: no recibe las ramas que se publiquen después.
 
 ### 3. Instálalo y levántalo
 
@@ -86,7 +86,7 @@ make test-e2e    # solo la funcional: peticiones reales a la aplicación
 
 ### 5. Crea tu rama
 
-Trabaja en **tu propia rama**, no en `s11/start`. Créala **antes del primer prompt** con este nombre:
+Trabaja en **tu propia rama**, no en `s4/start`. Créala **antes del primer prompt** con este nombre:
 
 ```bash
 git checkout -b tests-<tus-iniciales>
@@ -160,7 +160,7 @@ En un `HALLAZGOS.md` en la raíz del repositorio:
 
 ## 📤 Cómo se entrega
 
-1. Trabaja en la rama `tests-<tus-iniciales>` que creaste al dejar el entorno listo, y no en `s11/start`.
+1. Trabaja en la rama `tests-<tus-iniciales>` que creaste al dejar el entorno listo, y no en `s4/start`.
 2. **Guarda tus prompts en `prompts.md`, en la raíz.** Ese nombre y esa ubicación no son negociables: es lo que lee la herramienta que revisa las entregas. El repositorio ya lo trae con su plantilla puesta. **Cada prompt va en su propio bloque de código**, con el modelo y la herramienta que usaste.
 3. Empuja tu rama a tu fork (`git push -u origin tests-<tus-iniciales>`) y abre el **pull request desde tu fork hacia el repositorio del curso** (`github.com/LIDR-academy/flowsync-ai4devs`; comprueba que el repositorio base que te propone GitHub es ese y no tu fork), con `HALLAZGOS.md` y `prompts.md` dentro.
 
@@ -192,7 +192,7 @@ El resto del material de apoyo está en la **lección de recursos de este módul
 
 ---
 
-## 🎯 Qué te llevas del Módulo 11
+## 🎯 Qué te llevas del Módulo s4
 
 **El modelo mental**: que el orden del encargo decide quién manda: si pides implementación y tests a la vez, los tests se escriben leyendo el código y describen lo que hace; si das un test que falla, el código tiene que obedecer a algo que no eligió. Que de un verde falso no se sale insistiendo, se sale con un segundo caso que el atajo no pueda satisfacer. Que se puede cubrir el 100% del código y no cubrir ni uno de los casos que el cliente consume, porque un test que llama a la función elige él los datos con los que entra y solo puede confirmar lo que ya creías. Que la base de datos de los tests no se finge y son dos, y que una separación que no has comprobado apagando una no es una separación. Y que escribir un test ya no cuesta nada, así que la pregunta dejó de ser cuántos tienes y pasó a ser cuáles no deberían existir, porque cada uno es un compromiso de mantenimiento que alguien va a pagar.
 
