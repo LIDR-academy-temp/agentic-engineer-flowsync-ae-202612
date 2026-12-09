@@ -126,6 +126,14 @@ Organización de `src/`:
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
+### Formularios que llaman a la API
+
+- Antes de diseñar un formulario que envía datos al backend, lee el validador del endpoint en `backend/app/validators/` y aplica en la pantalla todas sus reglas: campos obligatorios, confirmaciones y longitudes. El ticket puede no mencionarlas; manda el validador.
+
+### Al terminar una tarea
+
+- Cierra la respuesta con una tabla de tres columnas: archivo, qué cambia y cómo lo has comprobado.
+
 ## Reglas de proceso
 - La rama es por unidad de trabajo, no por petición. Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo —cualquiera que no sea `main` ni una `sN/*`—, sigue en ella en vez de crear otra. Solo desde `main` o desde una `sN/*` se crea una nueva (`git checkout -b feat/<slug>`). Nunca commitear directo en `main` ni en una `sN/*`.
 - El commit sí es por petición: al cerrar cada una, usar la skill `/commit`.

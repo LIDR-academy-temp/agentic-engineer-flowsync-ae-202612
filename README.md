@@ -1,31 +1,28 @@
 # FlowSync
-
-Proyecto de práctica del curso: gestión de tareas en equipo. API en AdonisJS 7 (`backend/`) + frontend en React 19 + Vite (`frontend/`).
-
+ 
+Proyecto de práctica del programa Agentic Engineer: gestión de tareas en equipo. API en AdonisJS 7 (`backend/`) y frontend en React 19 con Vite (`frontend/`).
+ 
 ## Empezar
-
+ 
 ```bash
-git clone https://github.com/LIDR-academy/flowsync-ai4devs.git
-cd flowsync-ai4devs
-git checkout s2/start   # o la rama del módulo que estés cursando (te la indica el prework)
+git clone https://github.com/LIDR-academy-temp/agentic-engineer-flowsync-ae-202612.git
+cd agentic-engineer-flowsync-ae-202612
+git checkout s1/start
 ```
-
-> Si el `clone` falla, avisa a tu TA.
-
+ 
+`s1/start` es la rama del módulo 1. Cada módulo tiene la suya, y el contenido del módulo te indica cuál usar.
+ 
 ## Arrancar la app
-
-El repo trae un `Makefile` con los atajos de desarrollo (nace en el Módulo 1). Con dos comandos tienes todo en marcha:
-
+ 
+El repo trae un `Makefile` con los atajos de desarrollo. Con dos comandos tienes todo en marcha:
+ 
 ```bash
-make setup   # solo la primera vez: instala deps, crea los .env y migra
+make setup   # solo la primera vez: instala dependencias, crea los .env y migra
 make start   # levanta backend (:3333) y frontend (:5173) a la vez
 ```
-
-`make start` arranca los dos servidores juntos; `Ctrl-C` los para. `make help` lista todos los targets.
-
+ 
+`make start` arranca los dos servidores juntos y `Ctrl-C` los para. `make help` lista todos los atajos.
+ 
 - Backend en `http://localhost:3333`.
 - Frontend en `http://localhost:5173`. Apunta al backend por defecto; para cambiarlo, ajusta `VITE_API_URL` en `frontend/.env`.
-
-> ¿Prefieres arrancar a mano, sin `make`? Los pasos por servidor (`npm install`, `.env`, migraciones, `npm run dev`) están en el Módulo 1 del asíncrono del curso.
-
-Las instrucciones completas de prework (checklist + priming) están en el asíncrono del curso.
+ 
