@@ -4,23 +4,39 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es este repo
 
-FlowSync: proyecto de práctica del curso (gestión de tareas en equipo). Monorepo sin workspaces ni `package.json` raíz — **todos los comandos se ejecutan desde `backend/` o desde `frontend/`**.
+FlowSync: proyecto de práctica del curso (gestión de tareas en equipo). Monorepo sin workspaces ni `package.json` raíz — **los comandos de Node se ejecutan desde `backend/` o desde `frontend/`**; los de Docker y los atajos del `Makefile`, desde la raíz.
 
-- `backend/` — API AdonisJS 7 + Lucid 22 + SQLite, escucha en `http://localhost:3333`
+- `backend/` — API AdonisJS 7 + Lucid 22 + PostgreSQL 18 (Docker), escucha en `http://localhost:3333`
 - `frontend/` — React 19 + Vite 8, escucha en `http://localhost:5173`
 
-La rama `s1/start` es el punto de partida de los alumnos; `main` es la base del repo cliente.
+Cada rama `sN/start` es el punto de partida de la sesión N (esta es `s3/start`); `main` es la base del repo cliente.
 
 ## Comandos
+
+### Bases de datos (desde la raíz)
+
+PostgreSQL 18 (`pgvector/pgvector:pg18`) en Docker, definido en `compose.yaml`: servicio `db` (desarrollo, puerto **54410**, con volumen) y `db-test` (pruebas, puerto **54411**, `tmpfs` y sin volumen: se vacía al pararlo). Los dos tienen healthcheck por TCP y `make db-up` espera a que estén sanos. No uses el 5432 ni pongas `version:` en el fichero.
+
+```bash
+make db-up        # levanta db y db-test y espera a los healthchecks
+make migrate      # migra LAS DOS (la de pruebas con NODE_ENV=test)
+make test         # db-up + migrate + npm test
+make db-down      # para las dos; la de desarrollo conserva el volumen
+```
+
+La suite apunta a `db-test` por `backend/.env.test`, que AdonisJS carga solo con `NODE_ENV=test` y que pisa a `.env`. Como `db-test` es efímera, tras un `db-down` hay que volver a migrarla (`make migrate`).
 
 ### Backend (`cd backend`)
 
 ```bash
 npm install
 cp .env.example .env && node ace generate:key   # solo la primera vez
-node ace migration:run                          # crea tmp/db.sqlite3 y regenera database/schema.ts
+node ace migration:run                          # migra la base de desarrollo y regenera database/schema.ts
+NODE_ENV=test node ace migration:run            # ídem contra la de pruebas
 npm run dev                                     # node ace serve --hmr
 npm test                                        # node ace test
+npm run openapi:generate                        # escribe el documento OpenAPI en docs/api/openapi.json
+npm run openapi:check                           # compara el versionado con el regenerado; sale 1 si difieren
 npm run lint                                    # eslint
 npm run format                                  # prettier --write
 npm run typecheck                               # tsc --noEmit
@@ -36,7 +52,7 @@ node ace test --groups=... --tags=... --failed --watch
 node ace make:test --suite=functional # scaffolding de un fichero de test
 ```
 
-Ojo con la BD en tests: `config/database.ts` define una única conexión SQLite apuntando a `app.tmpPath('db.sqlite3')` sin override por entorno, así que las suites functional pegan contra el **mismo fichero** que el servidor de desarrollo. `.env.test` solo cambia `SESSION_DRIVER=memory`. Si añades tests que escriben, aísla con los hooks de `testUtils.db()` (truncate / transacción global) o el estado se filtra entre runs.
+Ojo con la BD en tests: `config/database.ts` define una única conexión `pg` y lo que cambia entre entornos son las variables `DB_*`. `.env.test` apunta a `db-test` (54411, base `flowsync_test`) y cambia `SESSION_DRIVER=memory`, así que las suites ya no tocan los datos de desarrollo. Dentro de la suite, el estado sí se filtra entre tests: si añades tests que escriben, aísla con los hooks de `testUtils.db()` (truncate / transacción global).
 
 Otros comandos útiles: `node ace list:routes`, `node ace make:controller|model|migration|validator|transformer|service`, `node ace migration:fresh`, `node ace repl`.
 
@@ -105,7 +121,7 @@ VineJS 4 en `app/validators/`, consumido con `request.validateUsing(validator)`.
 
 ### Imports por subpath
 
-`package.json` mapea `#controllers/*`, `#models/*`, `#validators/*`, `#transformers/*`, `#database/*`, `#generated/*`, `#start/*`, `#config/*`, `#tests/*`, etc. Úsalos siempre en lugar de rutas relativas. Nuevas variables de entorno: `node ace env:add` (las añade a `.env`, `.env.example` y al schema de `start/env.ts`, que valida al arrancar).
+`package.json` mapea `#controllers/*`, `#models/*`, `#validators/*`, `#transformers/*`, `#database/*`, `#generated/*`, `#start/*`, `#config/*`, `#tests/*`, etc. Úsalos siempre en lugar de rutas relativas. Nuevas variables de entorno: `node ace env:add` (las añade a `.env`, `.env.example` y al schema de `start/env.ts`, que valida al arrancar). `env:add` no sabe de secretos: `DB_PASSWORD` se declaró a mano como `Env.schema.secret()`, y en `config/database.ts` se pasa con `.release()`.
 
 ## Versiones por delante de la documentación conocida
 
@@ -163,7 +179,7 @@ Detalles que se olvidan:
 `docs/adr/NNNN-<slug>.md` guarda las decisiones de arquitectura con su contexto, las alternativas y sus consecuencias. Antes de tocar una zona del sistema, lista `docs/adr/` y mira si hay un ADR que la gobierne: el nombre del fichero dice de qué trata y la cabecera de cada uno, su estado. No mantengas aquí un índice que lo repita.
 
 - **El 0002 se presenta como un escenario proyectado, no como un hecho.** No des por vigente su regla («ningún cambio entra sin un test que falle antes y pase después») ni la caída del 0001 sin preguntar.
-- **No reabras en silencio una decisión de un ADR aceptado.** Por ejemplo: no metas un borrado lógico «por si acaso» contra el 0003. Si un cambio la contradice, se escribe un ADR nuevo que lo reemplace. El 0003 lista los casos en que tocaría.
+- **No reabras en silencio una decisión de un ADR aceptado.** Por ejemplo: no metas un borrado lógico «por si acaso» contra el 0003. Si un cambio la contradice, se escribe un ADR nuevo que lo reemplace, como hizo el 0004 con el 0003 al pedir el producto una papelera.
 - **El contexto y la decisión de un ADR aceptado no se reescriben.** Al reemplazarlo solo se actualiza su estado, enlazando al nuevo; lo demás se conserva tal como se escribió, como hace el 0001.
 - **Un ADR nuevo nace en estado «Propuesto»** y lo acepta el usuario, no Claude. El 0003 usa formato MADR (contexto y problema, opciones, decisión, consecuencias positivas y negativas, cuándo reemplazarlo). Lo que no se pueda comprobar en el repo se marca como (supuesto).
 - **Si un change toma una decisión de arquitectura**, déjala en su `design.md` con la alternativa descartada. Si va a condicionar trabajo futuro, propón además un ADR.
@@ -174,3 +190,4 @@ Detalles que se olvidan:
 - Un cambio que toque rutas, controladores, validadores o transformers de una capability se cierra en el mismo commit con el documento OpenAPI y el README de esa capability al día. El documento se construye en cada petición y no hay fichero que generar, así que lo que se commitea es el diff regenerado de `.adonisjs/`; el README es `docs/capabilities/<nombre>/README.md`.
 - `gh pr create` (con una descripción completa de los cambios en el cuerpo del PR) y el pase del subagente `adversarial-reviewer` sobre ese PR van **una sola vez, al terminar la unidad de trabajo**, no al cerrar cada petición. El review adversarial es lo último, antes de dar la unidad por terminada.
 - Cuando abras el PR, no repitas ese resumen en el chat: la sesión se va a perder, el PR no. Responde solo con la URL del PR.
+- Datos que no salen del proyecto: el hook `PreToolUse` `.claude/hooks/datos-que-no-salen.sh` revisa cada `git commit` (y lo que añade un `git add` en el mismo comando) y lo bloquea si entra alguna de estas tres cosas: (1) una clave o un token con forma reconocible (AWS, Anthropic, GitHub, Google, Slack, clave privada, `APP_KEY` con valor); (2) un correo cuyo dominio no sea `example.com`, `example.org`, `example.net` ni `github.com`; (3) un fichero `.env`. Cuando bloquea, **no se desactiva, no se salta y no se reescribe el comando para esquivarlo**: se sustituye el dato por uno inventado (correo en `example.com`, clave de mentira) o se saca el `.env` del índice, y se vuelve a intentar. Cada bloqueo añade una línea a `docs/seguridad/registro-de-bloqueos.md`, con la regla y el archivo pero nunca el valor. Ese registro se commitea con el resto del cambio: es la evidencia.

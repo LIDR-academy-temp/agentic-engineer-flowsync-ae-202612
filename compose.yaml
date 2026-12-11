@@ -1,0 +1,61 @@
+# Bases de datos de FlowSync: PostgreSQL 18 con pgvector. Se levantan con
+# `make db-up`.
+#
+# - `db`: desarrollo, en el puerto 54410, con volumen: sobrevive a `make db-down`.
+# - `db-test`: pruebas, en el puerto 54411, en memoria (tmpfs) y sin volumen: se
+#   vacía cada vez que el contenedor se para. Es a propósito.
+#
+# No se usa el 5432 para no chocar con un Postgres propio ya levantado. Los dos
+# puertos escuchan solo en loopback.
+#
+# `db` precarga `pg_stat_statements` (estadísticas por consulta) y crea la
+# extensión la primera vez, con el script de `backend/database/init/`. Si ya
+# tenías el volumen creado, el script no se vuelve a ejecutar.
+#
+# Desde PostgreSQL 18 la imagen guarda los datos en un subdirectorio por versión,
+# así que el volumen y el tmpfs se montan en `/var/lib/postgresql`.
+#
+# El healthcheck pregunta por TCP (`-h 127.0.0.1`), no por el socket Unix: en el
+# primer arranque la imagen levanta un servidor temporal que SOLO escucha en el
+# socket mientras crea la base, y un `pg_isready` por socket diría "sano" antes
+# de tiempo. Por TCP solo responde el servidor definitivo.
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    command: ['postgres', '-c', 'shared_preload_libraries=pg_stat_statements']
+    environment:
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync
+      POSTGRES_DB: flowsync
+    ports:
+      - '127.0.0.1:54410:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./backend/database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'flowsync', '-d', 'flowsync']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  db-test:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync
+      POSTGRES_DB: flowsync_test
+    ports:
+      - '127.0.0.1:54411:5432'
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'flowsync', '-d', 'flowsync_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+volumes:
+  db-data:
