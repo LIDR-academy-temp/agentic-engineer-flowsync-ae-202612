@@ -9,11 +9,11 @@ Necesitas Node.js 24 o superior, npm, GNU Make, Git y Docker.
 **1. Haz un fork y trae esta rama.** Al hacer el fork, GitHub copia por defecto solo la rama principal, así que esta rama se trae desde el repositorio del curso:
 
 ```bash
-git clone https://github.com/<tu-usuario>/agentic-engineer-flowsync.git
-cd agentic-engineer-flowsync
-git remote add upstream https://github.com/LIDR-academy-temp/agentic-engineer-flowsync.git
+git clone https://github.com/<tu-usuario>/agentic-engineer-flowsync-ae-202612.git
+cd agentic-engineer-flowsync-ae-202612
+git remote add upstream https://github.com/LIDR-academy-temp/agentic-engineer-flowsync-ae-202612.git
 git fetch upstream
-git checkout -b ejercicio/m3 upstream/ejercicio/m3
+git checkout -b ejercicio/s3 upstream/ejercicio/s3
 ```
 
 **2. Levanta el proyecto con SQLite:**
@@ -45,13 +45,13 @@ Los usuarios de la semilla no pueden iniciar sesión. Para probar la aplicación
 Crea tu rama antes del primer prompt:
 
 ```bash
-git checkout -b ejercicio-m3-<tus-iniciales>
+git checkout -b ejercicio-s3-<tus-iniciales>
 ```
 
 Guarda los prompts que uses en `prompts.md`, en la raíz del repositorio, cada uno en su propio bloque de código y con el modelo y la herramienta que usaste.
 
 ## Cómo se entrega
 
-1. Sube tu rama a tu fork: `git push -u origin ejercicio-m3-<tus-iniciales>`.
-2. Abre un pull request desde tu fork hacia `LIDR-academy-temp/agentic-engineer-flowsync`, con la rama base **`ejercicio/m3`**. Así el pull request muestra solo tus cambios.
+1. Sube tu rama a tu fork: `git push -u origin ejercicio-s3-<tus-iniciales>`.
+2. Abre un pull request desde tu fork hacia `LIDR-academy-temp/agentic-engineer-flowsync-ae-202612`, con la rama base **`ejercicio/s3`**. Así el pull request muestra solo tus cambios.
 3. Comprueba que el pull request incluye lo que pide la lección 11: los cambios del proyecto, `docs/migracion-sqlite-postgresql.md`, el ADR del cambio de motor, `CLAUDE.md` actualizado y `prompts.md`.

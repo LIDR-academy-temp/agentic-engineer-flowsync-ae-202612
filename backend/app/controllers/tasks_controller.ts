@@ -173,4 +173,50 @@ export default class TasksController {
     response.status(201)
     return serialize(TaskTransformer.transform(task))
   }
+
+  /**
+   * Borrar es destruir: la fila sale de la tabla y no queda marca, papelera ni
+   * columna `deleted_at` que la esconda. Una tarea borrada es, para cualquier
+   * consulta de la API, igual que una que nunca existió.
+   *
+   * Cualquier cuenta con sesión borra cualquier tarea, sea o no la
+   * responsable: los roles son planos. La sesión no se comprueba aquí sino en
+   * el grupo de rutas, igual que en el resto de las operaciones de tareas.
+   *
+   * Se busca con `findOrFail` antes de borrar a propósito, en vez de borrar
+   * por consulta y responder 204 pase lo que pase: a quien llega tarde a una
+   * tarea que otra persona ya ha borrado hay que decirle que ya no existe, no
+   * hacerle creer que la ha borrado él. Repetir el borrado sigue sin cambiar
+   * nada en el servidor.
+   *
+   * El 204 va sin cuerpo y sin `serialize()`: devolver la representación de
+   * algo que acaba de dejar de existir solo invita a usarla como si siguiera
+   * viva.
+   */
+  @ApiOperation({
+    summary: 'Borrar una tarea, sin vuelta atrás',
+    description:
+      'Borra la tarea de forma definitiva: deja de aparecer en cualquier lista, consultarla devuelve `404` y no existe ninguna operación para recuperarla. Cualquier cuenta con sesión puede borrar cualquier tarea, sea o no la responsable. La API no pide confirmación: pedirla es responsabilidad de quien la llama.',
+  })
+  @ApiResponse({
+    status: 204,
+    description: 'La tarea ya no existe. La respuesta no lleva cuerpo.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Falta el token o no es válido. No se borra nada.',
+    type: () => ErrorResponse,
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      'No existe ninguna tarea con ese identificador: nunca existió o ya la había borrado alguien. Nada cambia.',
+    type: () => ErrorResponse,
+  })
+  async destroy({ params, response }: HttpContext) {
+    const task = await Task.findOrFail(params.id)
+    await task.delete()
+
+    return response.noContent()
+  }
 }
