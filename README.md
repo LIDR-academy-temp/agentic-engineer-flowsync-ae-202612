@@ -5,8 +5,8 @@ Proyecto de práctica del programa Agentic Engineer: gestión de tareas en equip
 ## Empezar
 
 ```bash
-git clone https://github.com/LIDR-academy-temp/agentic-engineer-flowsync.git
-cd agentic-engineer-flowsync
+git clone https://github.com/LIDR-academy-temp/agentic-engineer-flowsync-ae-202612.git
+cd agentic-engineer-flowsync-ae-202612
 git checkout s2/start
 ```
 

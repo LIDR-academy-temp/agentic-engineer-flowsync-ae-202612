@@ -126,6 +126,14 @@ Organización de `src/`:
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
+### Formularios que llaman a la API
+
+- Antes de diseñar un formulario que envía datos al backend, lee el validador del endpoint en `backend/app/validators/` y aplica en la pantalla todas sus reglas: campos obligatorios, confirmaciones y longitudes. El ticket puede no mencionarlas; manda el validador.
+
+### Al terminar una tarea
+
+- Cierra la respuesta con una tabla de tres columnas: archivo, qué cambia y cómo lo has comprobado.
+
 ## Specs (OpenSpec) y ADR
 
 ### La spec viva: qué hace el sistema
