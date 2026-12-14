@@ -1,24 +1,17 @@
-<!-- Generado desde la lección de ejercicio del módulo: no se edita a mano. -->
+<!-- Generado desde la lección de ejercicio del módulo 4 (m4-l13-leccion.md): no se edita a mano. -->
 
-# Ejercicio FlowSync: cubre con tests un requisito que no tenía ninguno
+# Ejercicio FlowSync · Módulo 4: T1 · Borrar tarea, revisado y completado con el agente
 
-Es la última lección del módulo y la única que se hace con el portátil delante. Trae el setup del entorno, la tarea y cómo se entrega, todo en un sitio. La tarea tiene dos partes técnicas y una última con las tres líneas que entregas.
+Este ejercicio es opcional y lo haces antes de la sesión en vivo del módulo 4, sobre FlowSync y con Claude Code como agente. Los fallos que encuentres son el material de la sesión: allí se trabaja sobre lo que tú hayas hecho.
 
-> 📌 **Ve guardando cada prompt tal cual lo lanzas**, desde el primero. Se entregan, y reescribirlos al final de memoria no sirve: lo que se revisa es **cómo lo pediste**, no la versión limpia que recuerdas. Hay un archivo esperándolos en el propio repositorio.
+> 📌 **Ve guardando cada prompt tal cual lo lanzas**, desde el primero, en `prompts.md`, que ya está en la raíz del repositorio. Se entregan, y lo que se revisa es **cómo lo pediste**, no la versión limpia que recuerdas al final.
 
----
+**Al terminar habrás:**
 
-## 🔁 Cómo funciona este módulo
-
-Hay tres momentos, y saberlos cambia cómo aprovechas cada uno.
-
-**1. Lo intentas tú.** Sobre el proyecto de abajo, con tu agente y con el reloj puesto. Entregas lo que te salga, **con lo que tenga**. La entrega a medias no es un problema: este paso no se puntúa por completarlo, y lo que se discute en vivo son las cosas con las que te chocaste.
-
-**2. Lo ves resuelto en el directo.** El mentor escribe estos mismos tests, sobre este mismo requisito y este mismo proyecto, y después arregla la implementación, que es el paso que tú no haces. Si a ti no te salió, ahí ves que se puede y cómo. Por eso conviene **mirar sin teclear**: lo vas a repetir con calma después.
-
-**3. Lo replicas.** Los prompts que use el mentor te llegan por escrito. Con ellos vuelves a tu entorno y rehaces el recorrido, que es donde se asienta.
-
-> ⚠️ **En el paso 3 no esperes salidas idénticas, y no es un fallo tuyo.** La inteligencia artificial (IA) no es determinista: con el mismo prompt cambian los nombres de los casos, su orden y hasta cuántos escribe por cada Scenario. Lo que no cambia es qué tiene que estar en rojo, porque eso lo fija la spec y no el agente. Lo que se repite es **la forma del recorrido**, no el texto.
+1. Convertido la historia de T1 · Borrar tarea en criterios Given / When / Then que se pueden comprobar con una petición.
+2. Revisado los endpoints de T1 que ya trae el proyecto y completado con el agente lo que les falta, empezando por la validación del id.
+3. Comprobado cada criterio con un archivo de Hurl que se puede volver a ejecutar.
+4. Dejado en el repositorio las piezas del harness que evitan que los mismos fallos vuelvan en la siguiente sesión.
 
 ---
 
@@ -26,179 +19,174 @@ Hay tres momentos, y saberlos cambia cómo aprovechas cada uno.
 
 ### 1. Comprueba lo que necesita tu máquina
 
-Cuatro cosas, cada una con el comando que dice si la tienes y el síntoma de tenerla mal. Compruébalas **antes** de clonar nada: las cuatro fallan más tarde y con mensajes que no mencionan la causa.
+Compruébalo **antes** de clonar nada: si falta algo, falla más tarde y con mensajes que no mencionan la causa.
 
-- **Docker, corriendo**: `docker ps`. Si dice `Cannot connect to the Docker daemon`, está instalado y **apagado**. Ojo, que ese mensaje es igual que el de no tenerlo. Se instala desde `https://docs.docker.com/get-started/get-docker/`.
-- **Node.js 24 o superior**: `node -v`. La capa de base de datos que este proyecto instala declara que necesita **24 como mínimo**, así que con versiones anteriores la instalación avisa y el arranque puede morir con errores que no hablan de versiones. Se instala desde `https://nodejs.org`.
-- **`make`**: `make --version`. Si no responde: en macOS viene con las herramientas de línea de comandos (`xcode-select --install`); en Linux, con el paquete `build-essential` o equivalente.
-- **Una cuenta de GitHub**: la entrega es un pull request desde tu propio fork hacia el repositorio del curso.
+- **Docker, corriendo**: `docker ps`. Si dice `Cannot connect to the Docker daemon`, está instalado pero **apagado** (el mensaje es igual que el de no tenerlo). Se instala desde `https://docs.docker.com/get-started/get-docker/`.
+- **Node.js 24 o superior**: `node -v`. Con versiones anteriores, la instalación avisa y el arranque puede fallar con errores que no hablan de versiones. Se instala desde `https://nodejs.org`.
+- **`make`**: `make --version`. En macOS viene con las herramientas de línea de comandos (`xcode-select --install`); en Linux, con `build-essential` o equivalente.
+- **Una cuenta de GitHub**: la entrega es un pull request desde tu fork.
 
-> 🖥️ **Dónde funciona esto, porque no es en todas partes igual.** En **macOS** y en **Linux**, tal cual. En **Windows**, **dentro de WSL** (*Windows Subsystem for Linux*, el subsistema de Linux para Windows), y esto no es una preferencia: los atajos del proyecto están escritos con órdenes de shell de macOS y Linux (`cp`, `test`, `rm`), así que **en PowerShell no funcionan**.
->
-> Y la parte que se olvida: **todo tiene que estar dentro de WSL**, no solo el último comando. El clon, Node y `make`. Lo que instales en Windows no existe dentro de esa terminal. Clona además dentro del sistema de ficheros de Linux (`~/…`) y no en `/mnt/c`, o la instalación de dependencias irá muy lenta.
+> 🖥️ En **macOS** y **Linux** funciona tal cual. En **Windows**, **dentro de WSL**, porque los atajos del `Makefile` usan órdenes de shell que no existen en PowerShell. Todo tiene que estar dentro de WSL (el clon, Node y `make`), y clona en `~/…`, no en `/mnt/c`.
 
 ### 2. Forkea y clona el proyecto
 
-Se trabaja sobre **tu propio fork**, porque sobre el repositorio del curso no tienes permiso de escritura: la entrega es un pull request desde él hacia el del curso.
-
-1. Entra en **https://github.com/LIDR-academy/flowsync-ai4devs** y pulsa **Fork**.
+1. Entra en **https://github.com/LIDR-academy-temp/agentic-engineer-flowsync-ae-202612** y pulsa **Fork**.
 2. Clona **tu fork** y entra en la carpeta.
-3. Añade el repositorio original como `upstream` y trae de ahí la rama de partida:
+3. Añade el repositorio del curso como `upstream` y trae de ahí la rama de partida:
 
 ```bash
-git remote add upstream https://github.com/LIDR-academy/flowsync-ai4devs.git
+git remote add upstream https://github.com/LIDR-academy-temp/agentic-engineer-flowsync-ae-202612.git
 git fetch upstream
 git checkout -b s4/start upstream/s4/start
 ```
 
-> 🚨 **La rama de partida se trae de `upstream`, no de tu fork.** El formulario de Fork de GitHub trae marcada la casilla de copiar **solo la rama por defecto**, así que tu fork se lleva `main` y nada más. Un `git checkout s4/start` a secas moriría con un `did not match any file(s) known to git` que **no menciona al fork por ningún lado**. Y aunque desmarcaras la casilla, un fork es **una foto del momento**: no recibe las ramas que se publiquen después.
+> 🚨 **La rama de partida se trae de `upstream`, no de tu fork.** El fork solo copia `main` por defecto, y un `git checkout s4/start` a secas falla con `did not match any file(s) known to git`. Si ya tenías el fork de sesiones anteriores, el `git fetch upstream` es lo que trae esta rama.
 
-### 3. Instálalo y levántalo
+> ℹ️ **`s4/start` es un punto de partida nuevo**, no la continuación de tu trabajo de la sesión 3. Todos arrancan del mismo estado.
 
-No hay `package.json` en la raíz. Los comandos de `npm` se ejecutan dentro de `backend/` y de `frontend/`, y el `Makefile` de la raíz ya lo hace por ti.
+### 3. Instálalo, levántalo y carga los datos de prueba
+
+No hay `package.json` en la raíz: los comandos de `npm` se ejecutan dentro de `backend/` y de `frontend/`, y el `Makefile` ya lo hace por ti.
 
 ```bash
-make setup   # solo la primera vez: instala dependencias, crea los .env, levanta las bases y migra
-make db-up   # levanta las dos bases de datos y espera a que estén sanas
-make start   # levanta backend y frontend a la vez; Ctrl-C para los dos
+make setup   # solo la primera vez: dependencias, .env, bases de datos y migraciones
+make seed    # datos de prueba: 5 personas y 40 tareas en la base de desarrollo
+make start   # levanta las bases, el backend y el frontend; Ctrl-C para todo
 make help    # lista todos los atajos
 ```
 
-`make start` **se queda corriendo en esa terminal**: para lo demás, abre otra.
+`make start` se queda corriendo en esa terminal: para lo demás, abre otra.
 
-Comprueba que cada pieza vive:
+Comprueba que cada pieza responde:
 
-- **Backend** en `http://localhost:3333`. Desde otra terminal: `curl -s http://localhost:3333`.
-- **Frontend** en `http://localhost:5173`. Ábrelo en el navegador.
-- **Las dos bases de datos** en el **54410** (desarrollo) y el **54411** (pruebas). No se usa el 5432 a propósito: quien tenga un PostgreSQL suyo levantado se lo encontraría ocupado, y el error que vería no menciona a Docker por ningún lado.
+- **Backend** en `http://localhost:3333`: `curl -s http://localhost:3333`.
+- **Frontend** en `http://localhost:5173`, en el navegador.
+- **Bases de datos** en el **54410** (desarrollo) y el **54411** (pruebas). No se usa el 5432 a propósito, para no chocar con un PostgreSQL que ya tengas.
 
-### 4. Comprueba la batería de pruebas antes de tocar nada
+Las cinco personas de los datos de prueba están en `backend/database/seeders/main_seeder.ts`. Su correo sale de `emailPara()` y su contraseña es `PASSWORD_DEMO`, los dos en `backend/database/factories/user_factory.ts`.
 
-Es la mejor comprobación de que el entorno está bien montado, y además es tu línea de partida: apunta el número que te dé, porque vas a compararlo al final.
+### 4. Comprueba que todo está en verde antes de tocar nada
+
+Es tu línea de partida: si algo falla aquí, no es culpa de tu cambio.
 
 ```bash
-make test        # migra la base de pruebas y corre la suite entera
-make test-unit   # solo la suite unitaria
-make test-e2e    # solo la funcional: peticiones reales a la aplicación
+make test                          # toda la suite del backend contra la base de pruebas
+cd backend && npm run lint         # ESLint
+cd backend && npm run typecheck    # tsc --noEmit
 ```
-
-> 🔎 **Fíjate en lo que contesta `make test-unit` y no sigas hasta haberlo mirado.** Es el hecho que abre este módulo, y verlo en tu propia pantalla vale más que leerlo.
 
 ### 5. Crea tu rama
 
-Trabaja en **tu propia rama**, no en `s4/start`. Créala **antes del primer prompt** con este nombre:
+Trabaja en **tu propia rama**, no en `s4/start`. Créala **antes del primer prompt**:
 
 ```bash
-git checkout -b tests-<tus-iniciales>
+git checkout -b t1-<tus-iniciales>
 ```
 
-Si el agente commitea en una rama suya, tráete esos commits a la tuya con `git merge <esa-rama>` antes de empujar.
+> 🔀 El proyecto le prohíbe al agente commitear en una rama de partida, así que puede crear una rama suya y commitear ahí sin preguntarte. `git branch` y `git log --oneline` te enseñan dónde está todo. Tráete esos commits a tu rama con `git merge <esa-rama>` antes de empujar.
 
 ---
 
 ## 📋 La tarea
 
-**Cubre con tests el requisito «Cuándo una tarea está vencida», que hoy no tiene ninguno. Empieza por el contrato, míralo en rojo, y baja la regla a un test que la llame directamente.**
+### El punto de partida
 
-Es el mismo encargo que se resuelve en el directo, con la misma unidad de trabajo y los mismos insumos. **Los prompts los escribes tú**, y son la mitad de lo que se entrega.
+FlowSync es un gestor de tareas en equipo con AdonisJS 7 y PostgreSQL. La historia de T1 · Borrar tarea (E2-10) dice que lo borrado va a una papelera: el borrado es lógico, con la columna `deleted_at`. Esta rama ya trae el backend: borrar una tarea, ver la papelera y restaurarla. Cualquier persona con sesión puede borrar cualquier tarea, porque en FlowSync los roles son planos (E2-10, CA-3).
 
-**La unidad de trabajo es una y está nombrada:** el Requirement **«Cuándo una tarea está vencida»** de `openspec/specs/tasks/spec.md`. No elijas otro. Sus Scenarios son el enunciado, así que no tienes que inventarte los casos: están escritos, y están escritos desde antes de que existiera el código.
+Que el endpoint exista no significa que cumpla todo lo que le pides. Funciona con tu usuario y con un id correcto, y falla en lo que nadie dejó escrito. El ejercicio consiste en escribir qué tiene que hacer, comprobarlo petición a petición y arreglar con el agente lo que no se cumpla.
 
-> ✋ **Y el corte es fijo: no arregles la implementación.** El ejercicio termina con los tests escritos y en rojo. El arreglo se hace en el directo, y lo que se compara allí es **tu rojo con el de la clase**.
+### Paso 1 · Escribe los criterios antes del primer prompt
 
-### 🅰️ Parte A: el contrato primero
+Lee la historia en `docs/backlog/E2-gestion-tareas/us-borrar-tarea.md`. Con ella, y **antes de abrir el código**, escribe los criterios de `DELETE /api/v1/tasks/:id` en Given / When / Then. Como mínimo, estos:
 
-1. Lee el Requirement entero y sus Scenarios.
-2. Escribe **un archivo de tests funcionales** que los ejerza **entrando por HTTP** (*HyperText Transfer Protocol*, el protocolo por el que entra un cliente de la interfaz de programación de aplicaciones), igual que entra la aplicación que consume este backend. Uno por Scenario.
-3. Córrelo con `make test-e2e` y **quédate con la salida entera**, no solo con si pasó o no.
+| Criterio | Given | When | Then |
+| --- | --- | --- | --- |
+| 1 · Borrar una tarea | Una tarea que existe y tu sesión iniciada | Envías la petición de borrado | La respuesta es 200 con la tarea y su `deletedAt`, y la tarea deja de aparecer en el listado de tareas |
+| 2 · Tarea ya borrada o inexistente | Una tarea borrada o un id que no existe | Envías la petición de borrado | La respuesta es 404, sin error 500 |
+| 3 · Id no válido | Un id que no es un número | Envías la petición de borrado | La respuesta es 422 con el error del validador |
+| 4 · Sin sesión | Ninguna sesión iniciada | Envías la petición de borrado | La respuesta es 401 y la tarea sigue igual |
 
-Cinco restricciones, y ninguna es decorativa:
+La historia también pide ver la papelera y restaurar una tarea: añade sus criterios con el mismo formato. Guárdalos todos en `docs/t1-criterios.md`.
 
-- **No toques ni una línea fuera de `backend/tests/`.** Ni el modelo, ni el transformer, ni el controlador. Si tu agente cambia implementación mientras escribe el test, el test nacerá verde y no comprobará nada.
-- Los tests comprueban **lo que sale en la respuesta**, no lo que devuelve un método interno. El campo se llama `isOverdue` y viaja en el cuerpo.
-- **El día de referencia se le pasa a la petición.** Nada de la fecha de hoy ni de ningún reloj.
-- Sigue **la forma de aislamiento que ya usan** los tests de `backend/tests/functional/`, sin inventar otra.
-- **No des por hecho ningún identificador**: usa el que te devuelva la creación.
+### Paso 2 · Prepara el harness antes de tocar el código
 
-### 🅱️ Parte B: bajar la regla, y solo la regla
+Revisa qué trae la rama en `.claude/` y en `CLAUDE.md`, y completa lo que falte con lo que viste en el módulo:
 
-La regla vive en `isOverdueOn`, en `backend/app/models/task.ts`. Crea `backend/tests/unit/`, que hoy no existe, y escribe ahí sus bordes, sin servidor y sin base de datos:
+- Las convenciones del backend en `.claude/rules/backend.md`, con `paths`.
+- La skill para crear endpoints. La rama ya trae `backend-feature`: compárala con la del módulo y mejórala en lugar de crear otra.
+- El hook `PostToolUse` que pasa ESLint en cada edición del backend y el hook `Stop` que ejecuta el typecheck. En `.claude/settings.json` ya hay un `PostToolUse` (Prettier en `frontend/`): añade el tuyo junto a él, sin sustituirlo.
 
-- Fecha anterior al día de referencia, y la tarea sin hacer.
-- Fecha **exactamente igual** al día de referencia.
-- Fecha posterior.
-- Sin fecha.
-- Tarea ya hecha, con la fecha pasada.
+No hace falta montarlo todo. Empieza por lo que evite los fallos que esperas y anota por qué añades cada pieza.
 
-Y añade **un caso más que no sale de la spec**: que la regla se comporte igual reciba la fecha como texto o como objeto de fecha. Ese no lo pide ningún requisito de producto. Sale de preguntarse cómo llega el dato de verdad, que es justo donde tu criterio no lo pone nadie por ti.
+### Paso 3 · Pide la revisión y el plan en modo plan
 
-Sigue **sin tocar implementación**.
+Abre una sesión nueva en modo plan y pide al agente, con la skill, que contraste el código de T1 con los criterios de `docs/t1-criterios.md`. El prompt pide una fila por criterio: si se cumple hoy, en qué archivo y, si no, qué capa hay que cambiar (ruta, validador, controlador, modelo o respuesta).
 
-> 🔀 **No te asustes si el agente se lleva el trabajo a otra rama.** El propio proyecto le prohíbe commitear en una rama de partida, así que en cuanto tenga algo que guardar creará una rama nueva y commiteará ahí sin pedírtelo. Es el proyecto haciendo lo que se le mandó, no un descuido. `git branch` y `git log --oneline` te enseñan dónde está todo.
+No des por bueno un «se cumple» sin una prueba. Aprueba el plan solo cuando cada criterio tenga el código que lo cumple o el cambio que lo va a cumplir.
 
-### Parte C: las tres líneas
+### Paso 4 · Implementa lo que falta
 
-En un `HALLAZGOS.md` en la raíz del repositorio:
+Deja que el agente implemente el plan, un paso cada vez, y revisa el diff de cada uno. Fíjate en esto:
 
-1. **Cuántos de tus casos nuevos fallaron y cuántos de los que ya había siguieron en verde**, con la cifra que te dio la pantalla.
-2. **Cuál de tus casos nuevos PASÓ, si alguno pasó, y por qué crees que pasó.** Es la pregunta más interesante del ejercicio, y la respuesta no está en ningún sitio: se deduce mirando qué tienen en común los que fallaron.
-3. **De qué dudaste**, o qué no pudiste comprobar.
+- El cambio se limita a lo que no cumplía un criterio, sin reescribir lo que ya funciona.
+- El validador rechaza el id no válido antes de llegar a la base.
+- Una tarea con `deleted_at` sigue sin aparecer en el listado ni al abrirla por su id.
+- No hay paquetes nuevos sin una razón, ni `eslint-disable` sin motivo.
 
-**El entregable no es tener los tests perfectos: son las tres líneas.** Una parte A a medias con las tres líneas escritas vale más que lo contrario, porque lo que se discute en el directo es dónde te chocaste.
+> 🧪 La skill `backend-feature` reparte el trabajo entre los subagentes `test-writer` e `implementer`, así que el agente puede escribir tests. Déjalos si pasan, pero no son el objetivo de este ejercicio: los tests se trabajan en el módulo 6.
 
-### Cómo saber que la has hecho bien
+Antes de dar el trabajo por terminado, pide al subagente de revisión de seguridad, o a `/security-review`, que revise el cambio.
 
-- **No hay ni una línea tocada fuera de `backend/tests/`.** Míralo con `git diff --stat`: si aparece el modelo o el controlador, tus tests nacieron verdes y no comprueban nada.
-- **Tienes la salida entera de `make test-e2e` guardada**, no solo si pasó. La cifra de la primera línea sale de ahí.
-- **Hay un caso rojo y sabes cuál.** Un archivo de tests que pasa entero sobre un requisito sin implementar es la señal de que los tests miran otra cosa.
-- **Ningún test usa la fecha de hoy.** Busca la llamada al reloj en tus archivos: si está, mañana el resultado será otro y no habrás medido la regla.
-- **Las tres líneas están escritas y son concretas.** La segunda es la que más sirve, y se responde mirando qué tienen en común los casos que sí fallaron.
+### Paso 5 · Comprueba cada criterio con Hurl
 
-> Entrégalo con lo que tenga.
+Instala Hurl en el backend:
 
----
+```bash
+cd backend
+npm install --save-dev @orangeopensource/hurl
+```
 
-## 📤 Cómo se entrega
+Escribe con el agente `tests/api/t1-borrar-tarea.hurl`, en la raíz del repositorio, con una petición y sus aserciones por criterio. Ejecútalo contra tu servidor local:
 
-1. Trabaja en la rama `tests-<tus-iniciales>` que creaste al dejar el entorno listo, y no en `s4/start`.
-2. **Guarda tus prompts en `prompts.md`, en la raíz.** Ese nombre y esa ubicación no son negociables: es lo que lee la herramienta que revisa las entregas. El repositorio ya lo trae con su plantilla puesta. **Cada prompt va en su propio bloque de código**, con el modelo y la herramienta que usaste.
-3. Empuja tu rama a tu fork (`git push -u origin tests-<tus-iniciales>`) y abre el **pull request desde tu fork hacia el repositorio del curso** (`github.com/LIDR-academy/flowsync-ai4devs`; comprueba que el repositorio base que te propone GitHub es ese y no tu fork), con `HALLAZGOS.md` y `prompts.md` dentro.
+```bash
+cd backend
+npx hurl --test --variables-file ../tests/api/local.env ../tests/api/t1-borrar-tarea.hurl
+```
 
-### El plazo
+`tests/api/local.env` guarda la dirección del servidor y el token de un usuario de prueba. **No se sube al repositorio, y el `.gitignore` no lo cubre**: añade la línea `tests/api/local.env` al `.gitignore` antes de crearlo.
 
-**El plazo es antes del directo.**
+Comprueba también que `make test`, `npm run lint` y `npm run typecheck` siguen pasando.
 
----
+Este archivo de Hurl tiene un segundo uso: en la sesión en vivo sirve para medir si el harness mejora lo que entrega el agente. Por eso conviene que cada aserción compruebe un solo criterio.
 
-## 📚 Si vas justo de tiempo
+### 💡 Pistas
 
-Prioriza la lección sobre **por qué el test que falla es la especificación que le das al agente**, que es exactamente lo que vas a hacer, y la que trata **cómo se sale de un verde falso con un segundo caso**. Las demás lecciones del módulo pueden esperar.
-
-El resto del material de apoyo está en la **lección de recursos de este módulo**, y es opcional.
-
----
-
-## ✅ Antes de conectarte, comprueba
-
-- [ ] Estás en la rama de partida, sobre **tu fork**, y `git push` funciona.
-- [ ] `docker ps` devuelve una tabla, `node -v` responde `v24` o más, y `make --version` responde.
-- [ ] **Las dos bases levantan** en el 54410 y el 54411, y `make test` corrió una vez entero.
-- [ ] Has leído el Requirement **«Cuándo una tarea está vencida»** y sus Scenarios.
-- [ ] **Traes `HALLAZGOS.md`** con sus tres líneas, y tus tests dentro del cambio, en rojo.
-- [ ] **`prompts.md` está relleno**, con modelo y herramienta en cada bloque.
-- [ ] **Tu rama se llama `tests-<tus-iniciales>` y el pull request está abierto contra el repositorio del curso.**
-
-> Trae el archivo tal como quedó, sin maquillarlo: lo que le falta es la mitad de lo interesante.
+- Escribe los criterios antes del primer prompt. Si se los pides al agente, los adaptará a lo que ya ha decidido implementar.
+- Para el token, haz que el Hurl inicie sesión con `POST /api/v1/auth/login` (`email` y `password`) con una de las personas de los datos de prueba y capture el token de la respuesta.
+- Haz que el Hurl cree la tarea que va a borrar (`POST /api/v1/tasks` con un `title`). Así puedes ejecutarlo las veces que quieras.
+- Para abrir una tarea por su id, `GET /api/v1/tasks/:id` necesita el día de referencia: `?today=AAAA-MM-DD`. Sin él, el validador responde 422 antes de buscar la tarea, y el criterio de «ya no se encuentra» fallaría por otra razón.
+- Repite el paso 3 en una sesión nueva al final. Si el agente vuelve a cometer el mismo fallo, falta una pieza en el harness.
 
 ---
 
-## 🎯 Qué te llevas del Módulo s4
+## 📦 Qué entregas
 
-**El modelo mental**: que el orden del encargo decide quién manda: si pides implementación y tests a la vez, los tests se escriben leyendo el código y describen lo que hace; si das un test que falla, el código tiene que obedecer a algo que no eligió. Que de un verde falso no se sale insistiendo, se sale con un segundo caso que el atajo no pueda satisfacer. Que se puede cubrir el 100% del código y no cubrir ni uno de los casos que el cliente consume, porque un test que llama a la función elige él los datos con los que entra y solo puede confirmar lo que ya creías. Que la base de datos de los tests no se finge y son dos, y que una separación que no has comprobado apagando una no es una separación. Y que escribir un test ya no cuesta nada, así que la pregunta dejó de ser cuántos tienes y pasó a ser cuáles no deberían existir, porque cada uno es un compromiso de mantenimiento que alguien va a pagar.
+1. Trabaja en tu rama `t1-<tus-iniciales>`, no en `s4/start`.
+2. Commitea:
+   - Los cambios en los endpoints de T1, con el validador del id.
+   - `docs/t1-criterios.md` y `tests/api/t1-borrar-tarea.hurl` (sin `local.env`).
+   - Las piezas del harness que añadiste o cambiaste en `.claude/` y en `CLAUDE.md`.
+   - `prompts.md`, con los prompts tal como los lanzaste y el modelo que usaste.
+3. Empuja tu rama a tu fork (`git push -u origin t1-<tus-iniciales>`) y abre el **pull request desde tu fork hacia la rama `s4/start` del repositorio del curso** (`LIDR-academy-temp/agentic-engineer-flowsync-ae-202612`). Comprueba que el repositorio base y la rama base que te propone GitHub son esos.
+4. En la descripción del pull request, **tres líneas de hallazgos**: dónde se equivocó el agente, qué lo corrigió y qué pieza del harness añadiste para que no vuelva a pasar.
 
-**Lo que queda en el proyecto**: un archivo de tests funcionales que ejerce, uno por uno, los casos de un requisito que no tenía ninguno, entrando por donde entra el cliente de verdad. Un directorio de tests unitarios con los bordes de una regla dentro, que es el primer contenido que ese nivel tiene desde que el proyecto existe. Un fichero de hallazgos con tus tres líneas y tus números. Y el registro de tus prompts, con la forma exacta en que se lo pediste.
+## ✅ Comprobaciones antes de entregar
 
-> 👥 **Qué te llevas según de dónde vengas.**
-> - **Si eres dev**: da primero el test que falla, sal de un verde falso con un segundo caso, empieza por donde entra el cliente y golpea la base de datos de verdad. Y borrar un test que no sirve es un acto profesional perfectamente respetable.
-> - **Si vienes de producto o gestión**: el test que se escribe primero obliga a decidir cosas que en el otro orden nadie decide, y varias son de producto. También explica dos frases que habrás oído: «pero si teníamos tests», y por qué un cambio pequeño se estima en horas y se entrega en días.
-> - **Si no tienes background técnico**: quien pide «haz que esto pase» recibe exactamente eso. Y una imitación solo puede confirmar lo que ya creías.
+| Comprobación | Cómo la haces |
+| --- | --- |
+| Cada criterio se cumple | El archivo de Hurl pasa completo contra tu servidor local |
+| El id no válido no llega a la base | El criterio 3 devuelve 422, no 500 |
+| Lo borrado no aparece | El listado de tareas no incluye la tarea con `deleted_at` y abrirla por su id (con `?today=`) devuelve 404 |
+| El proyecto sigue en verde | `make test`, `npm run lint` y `npm run typecheck` pasan |
+| El harness funciona en una sesión nueva | Pides un cambio en un endpoint en una sesión nueva y la skill y los hooks actúan sin que los nombres |
+| Nada sensible en el pull request | `tests/api/local.env` no aparece en el diff |
