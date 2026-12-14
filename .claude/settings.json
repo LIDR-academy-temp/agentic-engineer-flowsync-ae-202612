@@ -6,8 +6,21 @@
       "Bash(npm run typecheck)",
       "Bash(npm run build)"
     ],
-    "ask": ["Bash(git commit *)"],
-    "deny": ["Bash(git push *)", "Read(./backend/.env)"]
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(psql *)",
+      "Bash(pg_dump *)",
+      "Bash(docker compose exec *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Read(./backend/.env)",
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Read(**/backups/**)",
+      "Edit(**/backups/**)",
+      "Bash(*backups*)"
+    ]
   },
   "hooks": {
     "Stop": [
