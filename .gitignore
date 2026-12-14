@@ -28,3 +28,6 @@ coverage/
 # Informes de `claude plugin eval` (rama s3/start)
 evals/results/
 eval-harness/evals/results/
+
+.claude/.headroom_wrap_settings.lock
+.serena/
