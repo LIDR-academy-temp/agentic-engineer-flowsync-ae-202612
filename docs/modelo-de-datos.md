@@ -35,11 +35,12 @@ erDiagram
         date due_date "nulable"
         timestamptz created_at
         timestamptz updated_at "nulable"
-        timestamptz deleted_at "nulable, PENDIENTE DE MIGRACION"
+        timestamptz deleted_at "nulable"
     }
 ```
 
 - Toda tarea y todo token pertenecen a un usuario; un usuario puede no tener ninguno.
-- `deleted_at` (**pendiente de migración**): `NULL` es tarea activa; con valor, está en la papelera ([ADR 0004](adr/0004-borrado-logico-de-tareas.md)).
+- `deleted_at`: `NULL` es tarea activa; con valor, está en la papelera ([ADR 0004](adr/0004-borrado-logico-de-tareas.md)).
 - Sin `deleted_by` ni tablas nuevas; restaurar es volver `deleted_at` a `NULL`.
 - Borrar un usuario sigue eliminando físicamente sus tareas, también las de la papelera.
+- Índice parcial `tasks_open_assignee_due_date_index` sobre `(assignee_id, due_date) INCLUDE (id)`, solo tareas abiertas fuera de la papelera ([motivo y medidas](db/indices.md)).

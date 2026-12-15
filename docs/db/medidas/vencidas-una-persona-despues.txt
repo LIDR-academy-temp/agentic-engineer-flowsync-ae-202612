@@ -1,0 +1,34 @@
+-- Las vencidas de una persona: la misma definición, filtrando por responsable.
+SELECT id, title, due_date
+FROM tasks
+WHERE assignee_id = (SELECT id FROM users WHERE email = 'volumen1@example.com')
+  AND deleted_at IS NULL
+  AND status <> 'done'
+  AND due_date < CURRENT_DATE
+ORDER BY due_date;
+
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=311.78..311.99 rows=82 width=31) (actual time=0.557..0.559 rows=90.00 loops=1)
+   Sort Key: tasks.due_date
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=99
+   InitPlan 1
+     ->  Seq Scan on users  (cost=0.00..5.56 rows=1 width=4) (actual time=0.007..0.013 rows=1.00 loops=1)
+           Filter: ((email)::text = 'volumen1@example.com'::text)
+           Rows Removed by Filter: 204
+           Buffers: shared hit=3
+   ->  Bitmap Heap Scan on tasks  (cost=5.26..303.62 rows=82 width=31) (actual time=0.046..0.520 rows=90.00 loops=1)
+         Recheck Cond: ((assignee_id = (InitPlan 1).col1) AND (due_date < CURRENT_DATE) AND (deleted_at IS NULL) AND ((status)::text <> 'done'::text))
+         Heap Blocks: exact=90
+         Buffers: shared hit=96
+         ->  Bitmap Index Scan on tasks_open_assignee_due_date_index  (cost=0.00..5.24 rows=82 width=0) (actual time=0.028..0.028 rows=90.00 loops=1)
+               Index Cond: ((assignee_id = (InitPlan 1).col1) AND (due_date < CURRENT_DATE))
+               Index Searches: 1
+               Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=172
+ Planning Time: 0.244 ms
+ Execution Time: 0.587 ms
+(21 rows)
+

@@ -81,6 +81,8 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) { ..
 
 Flujo para cambiar el modelo de datos: crear migración → `node ace migration:run` (regenera `database/schema.ts`) → añadir al modelo solo relaciones, mixins, getters y lógica. Reglas de generación personalizadas en `database/schema_rules.ts`.
 
+`docs/modelo-de-datos.md` es la fuente de verdad del esquema: toda migración que lo cambie actualiza ese archivo en el mismo cambio, y lo que aún no está aplicado se marca como pendiente.
+
 ### Código generado versionado en `.adonisjs/`
 
 `backend/.adonisjs/` está **commiteado** (no ignorado) para que un clon limpio compile antes de arrancar nada. Lo regeneran los hooks `indexEntities()` + `generateRegistry()` de `adonisrc.ts` al bootear:

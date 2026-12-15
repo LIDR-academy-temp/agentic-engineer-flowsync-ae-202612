@@ -4,7 +4,10 @@
       "Bash(curl *localhost:3333*)",
       "Bash(npm run lint)",
       "Bash(npm run typecheck)",
-      "Bash(npm run build)"
+      "Bash(npm run build)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
     ],
     "ask": [
       "Bash(git commit *)",
@@ -31,6 +34,12 @@
             "statusMessage": "Comprobando tipos del backend...",
             "timeout": 120,
             "command": "cd \"$CLAUDE_PROJECT_DIR/backend\" && out=$(npm run typecheck 2>&1) || { printf '%s\\n' \"$out\" | tail -30 >&2; echo 'El backend no compila: arréglalo antes de terminar.' >&2; exit 2; }"
+          },
+          {
+            "type": "command",
+            "statusMessage": "Comprobando el modelo de datos...",
+            "timeout": 10,
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-modelo-datos.sh"
           }
         ]
       }
@@ -44,6 +53,29 @@
             "statusMessage": "Revisando que no salgan datos personales ni secretos...",
             "timeout": 30,
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/datos-que-no-salen.sh"
+          },
+          {
+            "type": "command",
+            "statusMessage": "Revisando que no se escriba en la base...",
+            "timeout": 10,
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-db.sh"
+          },
+          {
+            "type": "command",
+            "statusMessage": "Revisando que no se apliquen migraciones...",
+            "timeout": 10,
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-migraciones.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Revisando que no se edite una migración en git...",
+            "timeout": 10,
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-migraciones.sh"
           }
         ]
       }
