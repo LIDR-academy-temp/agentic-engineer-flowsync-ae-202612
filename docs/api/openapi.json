@@ -53,6 +53,10 @@
             ],
             "example": "pending"
           },
+          "overdue": {
+            "type": "boolean",
+            "description": "Solo en `GET /tasks` con `today`: hay fecha, es anterior a ese día y el estado no es `done`."
+          },
           "assignee": {
             "$ref": "#/components/schemas/TaskAssignee"
           },
@@ -124,6 +128,42 @@
           "message"
         ]
       },
+      "ValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorItem"
+            }
+          }
+        },
+        "required": [
+          "errors"
+        ]
+      },
+      "ValidationErrorItem": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "The title field must be defined"
+          },
+          "rule": {
+            "type": "string",
+            "example": "required"
+          },
+          "field": {
+            "type": "string",
+            "example": "title"
+          }
+        },
+        "required": [
+          "message",
+          "rule",
+          "field"
+        ]
+      },
       "TaskDetailResponse": {
         "type": "object",
         "properties": {
@@ -188,42 +228,6 @@
           "assignee",
           "createdAt",
           "updatedAt"
-        ]
-      },
-      "ValidationErrorResponse": {
-        "type": "object",
-        "properties": {
-          "errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ValidationErrorItem"
-            }
-          }
-        },
-        "required": [
-          "errors"
-        ]
-      },
-      "ValidationErrorItem": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "example": "The title field must be defined"
-          },
-          "rule": {
-            "type": "string",
-            "example": "required"
-          },
-          "field": {
-            "type": "string",
-            "example": "title"
-          }
-        },
-        "required": [
-          "message",
-          "rule",
-          "field"
         ]
       },
       "CreateTaskBody": {
@@ -551,13 +555,13 @@
     "/api/v1/tasks": {
       "get": {
         "summary": "La lista compartida del espacio",
-        "description": "Devuelve el mismo conjunto para cualquier cuenta que pida el mismo alcance, de la más reciente a la más antigua y sin paginar. Sin acotar, el alcance son las pendientes y las que están en curso; las hechas se quedan fuera y solo se alcanzan pidiéndolas por su estado. No informa del vencimiento, y por eso no pide día de referencia.",
+        "description": "Devuelve el mismo conjunto para cualquier cuenta que pida el mismo alcance, de la más reciente a la más antigua y sin paginar. Sin acotar, el alcance son las pendientes y las que están en curso; las hechas se quedan fuera y solo se alcanzan pidiéndolas por su estado. Con `today`, cada tarea lleva `overdue`; sin él, no informa del vencimiento. Nunca lleva la fecha.",
         "tags": [
           "Tasks"
         ],
         "responses": {
           "200": {
-            "description": "La lista del alcance pedido, entera. Ninguna tarea trae fecha ni condición de vencida.",
+            "description": "La lista del alcance pedido, entera. Ninguna tarea trae fecha; `overdue` viene solo si se envió `today`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -575,9 +579,30 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "`today` está vacío o no es una fecha válida. No se devuelve ninguna tarea.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         },
         "parameters": [
+          {
+            "in": "query",
+            "name": "today",
+            "required": false,
+            "example": "2026-08-27",
+            "description": "Día de referencia `AAAA-MM-DD`. Si llega, cada tarea trae `overdue` resuelto contra ese día.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
           {
             "in": "query",
             "name": "status",

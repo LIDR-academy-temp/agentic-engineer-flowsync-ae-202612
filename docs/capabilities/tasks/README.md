@@ -19,7 +19,7 @@ de `POST /api/v1/auth/login` o de `POST /api/v1/auth/signup`.
 
 | Método y ruta | Entrada | Controlador | Devuelve |
 |---|---|---|---|
-| `GET /tasks` | `status` en query, opcional | [`TasksController.index`](../../../backend/app/controllers/tasks_controller.ts) | `200` · lista de tareas |
+| `GET /tasks` | `status` y `today=AAAA-MM-DD` en query, opcionales | [`TasksController.index`](../../../backend/app/controllers/tasks_controller.ts) | `200` · lista de tareas |
 | `POST /tasks` | `{ "title": "..." }` | [`TasksController.store`](../../../backend/app/controllers/tasks_controller.ts) | `201` · la tarea creada |
 | `GET /tasks/:id` | `today=AAAA-MM-DD` en query, **obligatorio** | [`TasksController.show`](../../../backend/app/controllers/tasks_controller.ts) | `200` · la tarea con vencimiento |
 | `PATCH /tasks/:id/status` | `{ "status": "pending \| in_progress \| done" }` | [`TaskStatusesController.update`](../../../backend/app/controllers/task_statuses_controller.ts) | `200` · la tarea ya cambiada |
@@ -37,7 +37,7 @@ Toda respuesta con cuerpo va envuelta en `{ "data": ... }` por el serializer de
 Son objetos distintos a propósito, no el mismo con campos opcionales:
 
 - **Tarea de lista** — [`TaskTransformer`](../../../backend/app/transformers/task_transformer.ts).
-  La devuelven `GET /tasks`, `POST /tasks` y `PATCH /tasks/:id/status`. **No lleva vencimiento.**
+  La devuelven `GET /tasks`, `POST /tasks` y `PATCH /tasks/:id/status`. **No lleva la fecha de vencimiento.** `GET /tasks?today=AAAA-MM-DD` añade `overdue` (booleano); sin `today` no viene.
 
   ```json
   { "id": 1, "title": "Revisar el informe", "status": "pending",
@@ -74,7 +74,7 @@ recorta a `id`, `fullName` e `initials` — nunca el email.
 
 Las ocho operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
 controladores, así que el documento servido en **`/api.json`** (y la interfaz en `/api`) lleva el
-parámetro `status` con sus tres valores, el `today` obligatorio, los cuerpos de las escrituras y los
+parámetro `status` con sus tres valores, el `today` (opcional en la lista, obligatorio en el detalle), los cuerpos de las escrituras y los
 códigos `200`/`201`/`204`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
 
 Una limitación de `@foadonis/openapi`: su generador emite siempre un `content` para cada respuesta,
@@ -85,7 +85,7 @@ Las formas que se repiten viven en
 [`backend/app/openapi/schemas.ts`](../../../backend/app/openapi/schemas.ts) y se publican en
 `components.schemas`, de manera que se describen una vez y cada respuesta las referencia con `$ref`.
 `Task` y `TaskDetail` son dos componentes separados por el mismo motivo por el que hay dos
-transformers: así el documento **no puede** enseñar el vencimiento en la lista.
+transformers: así el documento **no puede** enseñar la fecha de vencimiento en la lista.
 
 Ese fichero es documentación, no validación: describe lo que los controladores ya hacen. Si cambia un
 transformer o un validador, se actualiza en el mismo commit. El documento se construye en cada
@@ -111,7 +111,7 @@ qué exige cada una, se abre el enlace de la derecha.
 | Poner, cambiar y quitar la fecha | `setTaskDueDateValidator` (con `dueDate` nulable) y `TaskDueDatesController.update` | [Fijar, cambiar y retirar la fecha de vencimiento](../../../openspec/specs/tasks/spec.md#requirement-fijar-cambiar-y-retirar-la-fecha-de-vencimiento) |
 | Cuándo una tarea está vencida | `Task.isOverdueOn()` · `models/task.ts` — **única definición del sistema** | [Cuándo una tarea está vencida](../../../openspec/specs/tasks/spec.md#requirement-cuándo-una-tarea-está-vencida) |
 | El día de referencia lo pone quien mira | `taskReferenceDayValidator`, obligatorio y sin valor por defecto | [El día de referencia lo pone quien mira](../../../openspec/specs/tasks/spec.md#requirement-el-día-de-referencia-lo-pone-quien-mira) |
-| La lista no lleva vencimiento | Dos transformers separados, no uno con campos opcionales | [La lista no lleva el vencimiento](../../../openspec/specs/tasks/spec.md#requirement-la-lista-no-lleva-el-vencimiento) |
+| La lista informa de las vencidas solo con `today` | `listTasksValidator` y el `referenceDay` opcional de `TaskTransformer` | [La lista informa de las vencidas solo si se indica el día](../../../openspec/specs/tasks/spec.md#requirement-la-lista-informa-de-las-vencidas-solo-si-se-indica-el-día) |
 | Borrar cualquier tarea, sin permisos por responsable | `TasksController.destroy` | [Borrado de cualquier tarea](../../../openspec/specs/tasks/spec.md#requirement-borrado-de-cualquier-tarea) |
 | Borrado definitivo | `TasksController.destroy` borra la fila: sin columna `deleted_at` ni papelera, y sin ruta para recuperar | [El borrado es definitivo](../../../openspec/specs/tasks/spec.md#requirement-el-borrado-es-definitivo) |
 | Borrar lo que ya no existe | `findOrFail` en `TasksController.destroy`: `404`, nunca un `5xx` | [Borrar una tarea que ya no existe](../../../openspec/specs/tasks/spec.md#requirement-borrar-una-tarea-que-ya-no-existe) |

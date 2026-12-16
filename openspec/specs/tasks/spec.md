@@ -2,7 +2,9 @@
 
 ## Purpose
 Da al equipo su lista de trabajo: una sola lista compartida con todas las tareas del espacio, donde apuntar algo cuesta escribir un título y donde el responsable y el estado de cada tarea se leen sin abrir nada. Es la capability que permite responder «¿en qué anda cada uno?» sin preguntar a nadie.
+
 ## Requirements
+
 ### Requirement: Creación de una tarea con solo el título
 
 El sistema SHALL crear una tarea a partir únicamente de su título cuando se envíe `POST /api/v1/tasks` con `{"title": "..."}`, sin exigir ningún otro dato, y SHALL devolver la tarea ya creada.
@@ -479,20 +481,6 @@ El sistema SHALL devolver una tarea concreta en `GET /api/v1/tasks/:id`, con su 
 - **WHEN** se consulta una tarea tantas veces como se quiera
 - **THEN** ni su fecha ni su estado ni su responsable cambian como consecuencia de haberla mirado
 
-### Requirement: La lista no lleva el vencimiento
-
-El sistema NO SHALL incluir la fecha de vencimiento ni la condición de vencida en las tareas que devuelve `GET /api/v1/tasks`, de modo que ninguna vista construida sobre la lista pueda mostrarlas. La lista SHALL seguir devolviendo exactamente los mismos datos por tarea que antes de existir el vencimiento.
-
-#### Scenario: La lista calla sobre el vencimiento
-
-- **WHEN** se solicita `GET /api/v1/tasks` en un espacio con tareas con fecha, algunas de ellas vencidas
-- **THEN** ninguna de las tareas devueltas trae fecha de vencimiento ni condición de vencida
-
-#### Scenario: La lista no pide día de referencia
-
-- **WHEN** se solicita la lista sin indicar ningún día de referencia
-- **THEN** la respuesta es correcta, porque la lista no informa del vencimiento y por tanto no lo necesita
-
 ### Requirement: Pantalla de una tarea
 
 La interfaz SHALL ofrecer una pantalla propia por tarea, a la que se llegue desde su fila en la lista y desde la que se pueda volver a ella, accesible solo con sesión abierta, en la que se vean su título, su responsable, su estado y su fecha de vencimiento.
@@ -852,3 +840,31 @@ El sistema SHALL mantener como caminos distintos el estado «hecho» y el borrad
 - **WHEN** se borra una tarea que estaba `in_progress`
 - **THEN** no aparece en `GET /api/v1/tasks?status=done`, aparece en la papelera con estado `in_progress`
 
+### Requirement: La lista informa de las vencidas solo si se indica el día
+
+El sistema SHALL incluir en cada tarea de `GET /api/v1/tasks` el booleano `overdue`, resuelto contra el `today` de la petición con la regla de «Cuándo una tarea está vencida», si y solo si la petición indica ese día. Sin `today` la lista NO SHALL incluir `overdue`. Un `today` vacío, mal formado o imposible SHALL responder `422`. La lista NO SHALL incluir la fecha de vencimiento en ningún caso.
+
+#### Scenario: Con día de referencia
+
+- **WHEN** se solicita la lista con `today=2026-08-13`, con tareas abiertas de fecha anterior (una pendiente y otra en curso), igual, posterior y sin fecha
+- **THEN** cada tarea trae `overdue`, a `true` solo las de fecha anterior
+
+#### Scenario: Una hecha no está vencida
+
+- **WHEN** se solicita la lista con `status=done` y `today`, con una tarea hecha de fecha anterior
+- **THEN** llega con `overdue` a `false`
+
+#### Scenario: Sin día de referencia
+
+- **WHEN** se solicita la lista sin `today`
+- **THEN** la respuesta es `200` y cada tarea trae exactamente los datos de siempre, sin `overdue`
+
+#### Scenario: La lista calla la fecha
+
+- **WHEN** se solicita la lista con `today` en un espacio con tareas con fecha
+- **THEN** cada tarea trae los datos de siempre y `overdue`, sin ninguna fecha de vencimiento
+
+#### Scenario: Día de referencia que no vale
+
+- **WHEN** se solicita la lista con un `today` vacío, mal formado o imposible
+- **THEN** la respuesta es `422` con un error sobre `today`, y no se devuelve ninguna tarea

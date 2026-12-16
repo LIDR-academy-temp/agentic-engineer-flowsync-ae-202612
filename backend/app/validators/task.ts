@@ -18,19 +18,6 @@ export const createTaskValidator = vine.create({
 })
 
 /**
- * El estado por el que se acota la lista. `optional()` es lo que mantiene
- * separados los dos caminos que nunca deben juntarse: no pedir filtro es una
- * cosa, y pedir uno que no existe es otra que termina en 422 señalando el
- * campo. Un estado inventado jamás sale por aquí como lista vacía.
- *
- * Llega por query string y no por cuerpo, pero se valida igual: el validador
- * corre sobre `request.all()`, que mezcla ambos.
- */
-export const listTasksValidator = vine.create({
-  status: vine.string().optional(),
-})
-
-/**
  * Cambiar el estado es lo único que este change permite modificar de una
  * tarea, y solo a uno de los tres valores del dominio. Cualquier otro es un
  * 422, no un estado nuevo.
@@ -69,6 +56,18 @@ export const toCalendarDay = (value: DateTime): string => value.toFormat('yyyy-M
  */
 export const taskReferenceDayValidator = vine.create({
   today: calendarDay(),
+})
+
+/**
+ * La lista. `status` la acota; llega por query string y no por cuerpo, pero el
+ * validador corre sobre `request.all()`, que mezcla ambos.
+ *
+ * `today` es opcional: con él la lista informa de las vencidas y sin él no. El
+ * día que falte no se sustituye por el del servidor.
+ */
+export const listTasksValidator = vine.create({
+  status: vine.string().optional(),
+  today: calendarDay().optional(),
 })
 
 /**

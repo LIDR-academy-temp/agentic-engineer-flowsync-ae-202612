@@ -47,7 +47,7 @@ export default class TasksController {
   @ApiOperation({
     summary: 'La lista compartida del espacio',
     description:
-      'Devuelve el mismo conjunto para cualquier cuenta que pida el mismo alcance, de la más reciente a la más antigua y sin paginar. Sin acotar, el alcance son las pendientes y las que están en curso; las hechas se quedan fuera y solo se alcanzan pidiéndolas por su estado. No informa del vencimiento, y por eso no pide día de referencia.',
+      'Devuelve el mismo conjunto para cualquier cuenta que pida el mismo alcance, de la más reciente a la más antigua y sin paginar. Sin acotar, el alcance son las pendientes y las que están en curso; las hechas se quedan fuera y solo se alcanzan pidiéndolas por su estado. Con `today`, cada tarea lleva `overdue`; sin él, no informa del vencimiento. Nunca lleva la fecha.',
   })
   @ApiQuery({
     name: 'status',
@@ -56,10 +56,18 @@ export default class TasksController {
     description:
       'Acota la lista a un estado. El estado es la única dimensión por la que se puede acotar. Sin él llegan `pending` e `in_progress`. Hoy el validador solo comprueba que sea texto, así que un valor fuera de estos tres no se rechaza: devuelve una lista vacía.',
   })
+  @ApiQuery({
+    name: 'today',
+    required: false,
+    schema: { type: 'string', format: 'date' },
+    example: '2026-08-27',
+    description:
+      'Día de referencia `AAAA-MM-DD`. Si llega, cada tarea trae `overdue` resuelto contra ese día.',
+  })
   @ApiResponse({
     status: 200,
     description:
-      'La lista del alcance pedido, entera. Ninguna tarea trae fecha ni condición de vencida.',
+      'La lista del alcance pedido, entera. Ninguna tarea trae fecha; `overdue` viene solo si se envió `today`.',
     type: () => TaskListResponse,
   })
   @ApiResponse({
@@ -67,8 +75,13 @@ export default class TasksController {
     description: 'Falta el token o no es válido. No se devuelve ninguna tarea.',
     type: () => ErrorResponse,
   })
+  @ApiResponse({
+    status: 422,
+    description: '`today` está vacío o no es una fecha válida. No se devuelve ninguna tarea.',
+    type: () => ValidationErrorResponse,
+  })
   async index({ request, serialize }: HttpContext) {
-    const { status } = await request.validateUsing(listTasksValidator)
+    const { status, today } = await request.validateUsing(listTasksValidator)
 
     const query = Task.query().preload('assignee')
 
@@ -86,12 +99,12 @@ export default class TasksController {
       // quisiera la base de datos.
       .orderBy('id', 'desc')
 
-    return serialize(TaskTransformer.transform(tasks))
+    return serialize(TaskTransformer.transform(tasks, today && toCalendarDay(today)))
   }
 
   /**
-   * Una tarea suelta, con todo lo que tiene: es la única lectura que informa
-   * del vencimiento, y por eso es la única que exige el día de quien mira.
+   * Una tarea suelta, con todo lo que tiene: fecha de vencimiento incluida. Aquí
+   * el día de quien mira es obligatorio; en la lista es opcional.
    */
   @ApiOperation({
     summary: 'Una tarea suelta, con su vencimiento resuelto',

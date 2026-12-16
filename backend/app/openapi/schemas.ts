@@ -45,9 +45,7 @@ export class TaskAssignee {
  * La tarea tal y como la devuelven la lista, la creación y el cambio de estado
  * (`TaskTransformer`).
  *
- * NO lleva `dueDate` ni `isOverdue`, y esa ausencia es el contrato: la lista no
- * informa del vencimiento, así que ninguna vista construida sobre ella puede
- * mostrarlo.
+ * NO lleva `dueDate`. `overdue` solo lo añade la lista cuando se le pasa `today`.
  */
 export class Task {
   @ApiProperty({ type: 'number', example: 1 })
@@ -58,6 +56,14 @@ export class Task {
 
   @ApiProperty({ enum: [...TASK_STATUSES], example: 'pending' })
   status!: string
+
+  @ApiProperty({
+    type: 'boolean',
+    required: false,
+    description:
+      'Solo en `GET /tasks` con `today`: hay fecha, es anterior a ese día y el estado no es `done`.',
+  })
+  overdue?: boolean
 
   @ApiProperty({ type: () => TaskAssignee })
   assignee!: TaskAssignee
@@ -76,8 +82,8 @@ export class Task {
  *
  * Se escribe entera y no como `extends Task`, por el mismo motivo por el que
  * `TaskDetailTransformer` no extiende `TaskTransformer`: son dos formas
- * distintas a propósito, y encadenarlas convierte «la lista no lleva el
- * vencimiento» en algo que se rompe solo con añadir un campo arriba.
+ * distintas a propósito, y encadenarlas convierte «la lista no lleva la
+ * fecha» en algo que se rompe solo con añadir un campo arriba.
  */
 export class TaskDetail {
   @ApiProperty({ type: 'number', example: 1 })
