@@ -10,7 +10,7 @@
 
 > **Nota de estado.** Los criterios marcados **[PROPUESTO]** siguen pendientes de validación: no derivan del PRD, sino que cubren huecos detectados al redactarlos. El resto sale directamente de los requisitos.
 
-> **Por qué esta historia se escribe con más cuidado del que su tamaño sugiere.** Era la única acción irreversible del producto: los roles son planos, así que cualquiera puede borrar el trabajo de cualquiera. **Desde el 2026-10-02 lo borrado va a una papelera** (PA-2 resuelto, RF-12 enmendado), y los criterios de abajo se han reescrito para eso. Siguen siendo casi todos guardarraíles, y esa proporción es deliberada.
+> **Por qué esta historia se escribe con más cuidado del que su tamaño sugiere.** Era la única acción irreversible del producto: los roles son planos, así que cualquiera puede borrar el trabajo de cualquiera. **Desde el 2026-12-10 lo borrado va a una papelera** (PA-2 resuelto, RF-12 enmendado), y los criterios de abajo se han reescrito para eso. Siguen siendo casi todos guardarraíles, y esa proporción es deliberada.
 
 ---
 

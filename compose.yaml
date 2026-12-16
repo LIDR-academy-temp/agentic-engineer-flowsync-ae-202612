@@ -1,11 +1,19 @@
-# Bases de datos de FlowSync: PostgreSQL 17 con pgvector, la misma imagen que
-# producción. Se levantan con `make db-up`.
+# Bases de datos de FlowSync: PostgreSQL 18 con pgvector. Se levantan con
+# `make db-up`.
 #
 # - `db`: desarrollo, en el puerto 54410, con volumen: sobrevive a `make db-down`.
 # - `db-test`: pruebas, en el puerto 54411, en memoria (tmpfs) y sin volumen: se
 #   vacía cada vez que el contenedor se para. Es a propósito.
 #
-# No se usa el 5432 para no chocar con un Postgres propio ya levantado.
+# No se usa el 5432 para no chocar con un Postgres propio ya levantado. Los dos
+# puertos escuchan solo en loopback.
+#
+# `db` precarga `pg_stat_statements` (estadísticas por consulta) y crea la
+# extensión la primera vez, con el script de `backend/database/init/`. Si ya
+# tenías el volumen creado, el script no se vuelve a ejecutar.
+#
+# Desde PostgreSQL 18 la imagen guarda los datos en un subdirectorio por versión,
+# así que el volumen y el tmpfs se montan en `/var/lib/postgresql`.
 #
 # El healthcheck pregunta por TCP (`-h 127.0.0.1`), no por el socket Unix: en el
 # primer arranque la imagen levanta un servidor temporal que SOLO escucha en el
@@ -14,18 +22,17 @@
 
 services:
   db:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg18
+    command: ['postgres', '-c', 'shared_preload_libraries=pg_stat_statements']
     environment:
       POSTGRES_USER: flowsync
       POSTGRES_PASSWORD: flowsync
       POSTGRES_DB: flowsync
     ports:
-      # Solo loopback: `make copia-produccion` restaura aquí, durante unos minutos,
-      # una copia con datos personales reales. En 0.0.0.0 la vería cualquiera de
-      # la red con la contraseña de desarrollo.
       - '127.0.0.1:54410:5432'
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
+      - ./backend/database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'flowsync', '-d', 'flowsync']
       interval: 2s
@@ -34,15 +41,15 @@ services:
       start_period: 5s
 
   db-test:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg18
     environment:
       POSTGRES_USER: flowsync
       POSTGRES_PASSWORD: flowsync
       POSTGRES_DB: flowsync_test
     ports:
-      - '54411:5432'
+      - '127.0.0.1:54411:5432'
     tmpfs:
-      - /var/lib/postgresql/data
+      - /var/lib/postgresql
     healthcheck:
       test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'flowsync', '-d', 'flowsync_test']
       interval: 2s

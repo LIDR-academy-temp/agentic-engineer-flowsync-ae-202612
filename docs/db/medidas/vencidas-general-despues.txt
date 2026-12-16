@@ -1,0 +1,46 @@
+-- Vencidas por responsable, incluidos quienes no tienen ninguna.
+-- Vencida: no está en la papelera, no está hecha y su fecha es anterior a hoy.
+WITH vencidas AS (
+  SELECT id, assignee_id, due_date
+  FROM tasks
+  WHERE deleted_at IS NULL
+    AND status <> 'done'
+    AND due_date < CURRENT_DATE
+)
+SELECT u.id, u.full_name AS responsable,
+       COUNT(v.id) AS vencidas,
+       MIN(v.due_date) AS la_mas_antigua
+FROM users u
+LEFT JOIN vencidas v ON v.assignee_id = u.id
+GROUP BY u.id, u.full_name
+ORDER BY vencidas DESC, u.id;
+
+                                                                                  QUERY PLAN                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=831.91..832.42 rows=205 width=27) (actual time=4.669..4.675 rows=205.00 loops=1)
+   Sort Key: (count(tasks.id)) DESC, u.id
+   Sort Method: quicksort  Memory: 34kB
+   Buffers: shared hit=360
+   ->  HashAggregate  (cost=821.99..824.04 rows=205 width=27) (actual time=4.618..4.630 rows=205.00 loops=1)
+         Group Key: u.id
+         Batches: 1  Memory Usage: 48kB
+         Buffers: shared hit=354
+         ->  Hash Right Join  (cost=8.03..698.56 rows=16457 width=23) (actual time=0.076..3.568 rows=16584.00 loops=1)
+               Hash Cond: (tasks.assignee_id = u.id)
+               Buffers: shared hit=354
+               ->  Index Only Scan using tasks_open_assignee_due_date_index on tasks  (cost=0.42..646.86 rows=16457 width=12) (actual time=0.039..2.250 rows=16581.00 loops=1)
+                     Index Cond: (due_date < CURRENT_DATE)
+                     Heap Fetches: 0
+                     Index Searches: 36
+                     Buffers: shared hit=351
+               ->  Hash  (cost=5.05..5.05 rows=205 width=15) (actual time=0.031..0.031 rows=205.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                     Buffers: shared hit=3
+                     ->  Seq Scan on users u  (cost=0.00..5.05 rows=205 width=15) (actual time=0.009..0.019 rows=205.00 loops=1)
+                           Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=207
+ Planning Time: 0.530 ms
+ Execution Time: 4.727 ms
+(25 rows)
+

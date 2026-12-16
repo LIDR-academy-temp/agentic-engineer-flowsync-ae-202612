@@ -158,7 +158,7 @@ El sistema SHALL cambiar el estado de una tarea al recibir `PATCH /api/v1/tasks/
 
 ### Requirement: Las tareas exigen sesión
 
-El sistema SHALL exigir un token de acceso válido para listar, crear y cambiar el estado de tareas, respondiendo `401` cuando falte o no sea válido, sin devolver ninguna tarea ni ejecutar la operación.
+El sistema SHALL exigir un token de acceso válido para listar, crear, cambiar el estado y borrar tareas, respondiendo `401` cuando falte o no sea válido, sin devolver ninguna tarea ni ejecutar la operación.
 
 #### Scenario: Listar sin haber entrado
 

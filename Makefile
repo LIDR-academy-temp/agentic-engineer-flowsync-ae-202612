@@ -14,7 +14,7 @@ BACKEND  := backend
 FRONTEND := frontend
 
 .DEFAULT_GOAL := help
-.PHONY: test-unit test-e2e help setup start install env db-up db-down migrate seed db-readonly copia-produccion test clean
+.PHONY: test-unit test-e2e help setup start install env db-up db-rol-agente db-volumen db-down migrate seed db-readonly copia-produccion test clean
 
 # La ayuda se genera a partir de los comentarios `## ...` de cada target, para
 # que no haya un segundo listado que mantener a mano y que pueda divergir.
@@ -70,6 +70,12 @@ env:
 db-up: ## Levanta las bases de desarrollo (54410) y de pruebas (54411)
 	@echo "🐘 Levantando PostgreSQL (db y db-test)..."
 	@docker compose up -d --wait db db-test
+
+db-rol-agente: db-up ## Crea o actualiza el rol de solo lectura del agente
+	@scripts/db/crear-rol-agente.sh
+
+db-volumen: db-up ## Carga volumen de prueba en la base de desarrollo
+	@docker compose exec -T db psql -U flowsync -d flowsync < scripts/db/semilla-volumen.sql
 
 # Sin `-v`: el volumen de desarrollo se conserva. La de pruebas es tmpfs y se vacía sola.
 db-down: ## Para las bases (la de desarrollo conserva sus datos)

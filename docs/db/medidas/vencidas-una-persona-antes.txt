@@ -1,0 +1,35 @@
+-- Las vencidas de una persona: la misma definición, filtrando por responsable.
+SELECT id, title, due_date
+FROM tasks
+WHERE assignee_id = (SELECT id FROM users WHERE email = 'volumen1@example.com')
+  AND deleted_at IS NULL
+  AND status <> 'done'
+  AND due_date < CURRENT_DATE
+ORDER BY due_date;
+
+                                        QUERY PLAN
+------------------------------------------------------------------------------------------
+ Gather Merge  (cost=10243.23..10252.78 rows=82 width=31) (actual time=11.976..13.066 rows=90.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=5149
+   InitPlan 1
+     ->  Seq Scan on users  (cost=0.00..5.56 rows=1 width=4) (actual time=0.013..0.022 rows=1.00 loops=1)
+           Filter: ((email)::text = 'volumen1@example.com'::text)
+           Rows Removed by Filter: 204
+           Buffers: shared hit=3
+   ->  Sort  (cost=9237.64..9237.72 rows=34 width=31) (actual time=10.343..10.345 rows=30.00 loops=3)
+         Sort Key: tasks.due_date
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=5146
+         Worker 0:  Sort Method: quicksort  Memory: 26kB
+         Worker 1:  Sort Method: quicksort  Memory: 26kB
+         ->  Parallel Seq Scan on tasks  (cost=0.00..9236.78 rows=34 width=31) (actual time=0.273..10.303 rows=30.00 loops=3)
+               Filter: ((deleted_at IS NULL) AND ((status)::text <> 'done'::text) AND (assignee_id = (InitPlan 1).col1) AND (due_date < CURRENT_DATE))
+               Rows Removed by Filter: 166641
+               Buffers: shared hit=5070
+ Planning:
+   Buffers: shared hit=141
+ Planning Time: 0.298 ms
+ Execution Time: 13.091 ms
+(23 rows)

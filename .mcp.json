@@ -22,6 +22,18 @@
       "env": {
         "POSTMAN_API_KEY": "${POSTMAN_API_KEY}"
       }
+    },
+    "postgres-lectura": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/crystaldba/postgres-mcp@03c9b31684c178dff0a4139811626411083cebf6",
+        "postgres-mcp",
+        "--access-mode=restricted"
+      ],
+      "env": {
+        "DATABASE_URI": "postgresql://agente_lectura:agente_lectura@localhost:54410/flowsync"
+      }
     }
   }
 }

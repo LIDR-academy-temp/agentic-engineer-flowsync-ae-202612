@@ -21,7 +21,7 @@ C4Container
         Container(spa, "SPA de FlowSync", "React 19 + react-router + Vite 8 + Tailwind v4 + shadcn/ui", "Pantallas de login registro perfil lista de tareas y tarea suelta. Los guards ProtectedRoute y PublicOnlyRoute deciden a que se llega con sesion y a que sin ella")
         ContainerDb(storage, "localStorage del navegador", "Web Storage API", "Guarda el token de acceso bajo la clave flowsync.token. Al arrancar la SPA lo revalida contra el perfil antes de darlo por bueno")
         Container(api, "API de FlowSync", "AdonisJS 7 sobre Node escuchando en el puerto 3333", "Expone las rutas bajo /api/v1. Valida con VineJS 4 autentica con access tokens opacos y devuelve toda respuesta envuelta en data por el serializer del ApiProvider")
-        ContainerDb(db, "Base de datos de FlowSync", "PostgreSQL 17 (pgvector/pgvector:pg17) en Docker, puerto 54410", "Tablas users auth_access_tokens y tasks. El esquema se genera desde las migraciones")
+        ContainerDb(db, "Base de datos de FlowSync", "PostgreSQL 18 (pgvector/pgvector:pg18) en Docker, puerto 54410", "Tablas users auth_access_tokens y tasks. El esquema se genera desde las migraciones")
     }
 
     Rel(miembro, spa, "Usa desde el navegador", "HTTP en el puerto 5173")

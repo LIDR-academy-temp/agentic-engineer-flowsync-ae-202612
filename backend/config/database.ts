@@ -1,5 +1,16 @@
 import env from '#start/env'
 import { defineConfig } from '@adonisjs/lucid'
+import pg from 'pg'
+
+/**
+ * Una columna `date` se lee como el texto `AAAA-MM-DD` que guarda la base.
+ *
+ * Por defecto el driver la convierte en un `Date` a medianoche local, y eso
+ * rompe en silencio el vencimiento: `Date < 'AAAA-MM-DD'` es siempre `false`, y
+ * la API devolvería un instante donde el contrato promete un día. El tipo que
+ * declara `database/schema_rules.ts` (`string`) solo es verdad con esta línea.
+ */
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value)
 
 const dbConfig = defineConfig({
   /**

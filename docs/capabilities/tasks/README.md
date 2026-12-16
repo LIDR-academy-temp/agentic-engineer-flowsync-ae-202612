@@ -5,7 +5,7 @@ apuntar algo cuesta escribir un título y donde el responsable y el estado de ca
 abrir nada.
 
 > **Dónde está la verdad.** Las reglas de esta capability viven en
-> **[`openspec/specs/tasks/spec.md`](../../../openspec/specs/tasks/spec.md)** — 32 requisitos, 124
+> **[`openspec/specs/tasks/spec.md`](../../../openspec/specs/tasks/spec.md)** — 35 requisitos, 134
 > scenarios— y este README **no las repite**: enlaza a cada una y dice dónde está implementada. Lo que
 > sí describe de primera mano es lo que se lee del código: qué rutas existen, qué acepta cada una y
 > cómo se arranca y se prueba todo en local. Si algo de aquí y la spec no concuerdan, manda la spec
@@ -28,8 +28,9 @@ de `POST /api/v1/auth/login` o de `POST /api/v1/auth/signup`.
 | `GET /tasks/trash` | — | [`TaskTrashController.index`](../../../backend/app/controllers/task_trash_controller.ts) | `200` · la papelera |
 | `POST /tasks/:id/restore` | — | [`TaskTrashController.restore`](../../../backend/app/controllers/task_trash_controller.ts) | `200` · la tarea restaurada, con forma de lista |
 
-Toda respuesta va envuelta en `{ "data": ... }` por el serializer de
-[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts).
+Toda respuesta con cuerpo va envuelta en `{ "data": ... }` por el serializer de
+[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts). La excepción es
+`DELETE /tasks/:id`, que responde `204` sin cuerpo: no devuelve la tarea que acaba de dejar de existir.
 
 ### Tres formas de tarea, no una
 
@@ -74,7 +75,11 @@ recorta a `id`, `fullName` e `initials` — nunca el email.
 Las ocho operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
 controladores, así que el documento servido en **`/api.json`** (y la interfaz en `/api`) lleva el
 parámetro `status` con sus tres valores, el `today` obligatorio, los cuerpos de las escrituras y los
-códigos `200`/`201`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
+códigos `200`/`201`/`204`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
+
+Una limitación de `@foadonis/openapi`: su generador emite siempre un `content` para cada respuesta,
+así que el `204` del borrado aparece con un `application/json` de esquema vacío. La descripción de
+esa respuesta dice que no lleva cuerpo, y el servidor no lo envía.
 
 Las formas que se repiten viven en
 [`backend/app/openapi/schemas.ts`](../../../backend/app/openapi/schemas.ts) y se publican en
@@ -101,12 +106,15 @@ qué exige cada una, se abre el enlace de la derecha.
 | Qué se ve del responsable | `TaskAssigneeTransformer` | [Lo que cada tarea muestra de su responsable](../../../openspec/specs/tasks/spec.md#requirement-lo-que-cada-tarea-muestra-de-su-responsable) |
 | Los tres estados | `TASK_STATUSES` · `models/task.ts`, y `updateTaskStatusValidator` con `vine.enum` | [Tres estados fijos](../../../openspec/specs/tasks/spec.md#requirement-tres-estados-fijos) |
 | Cambiar de estado, sin permisos por responsable | `TaskStatusesController.update` | [Cambio de estado de cualquier tarea](../../../openspec/specs/tasks/spec.md#requirement-cambio-de-estado-de-cualquier-tarea) |
-| Sesión obligatoria | `.use(middleware.auth())` sobre el grupo · `start/routes.ts` | [Las tareas exigen sesión](../../../openspec/specs/tasks/spec.md#requirement-las-tareas-exigen-sesión) |
+| Sesión obligatoria, también para borrar | `.use(middleware.auth())` sobre el grupo · `start/routes.ts` | [Las tareas exigen sesión](../../../openspec/specs/tasks/spec.md#requirement-las-tareas-exigen-sesión) |
 | Fecha de vencimiento opcional | Columna `due_date` nulable · [`database/migrations/`](../../../backend/database/migrations/) | [Fecha de vencimiento opcional](../../../openspec/specs/tasks/spec.md#requirement-fecha-de-vencimiento-opcional) |
 | Poner, cambiar y quitar la fecha | `setTaskDueDateValidator` (con `dueDate` nulable) y `TaskDueDatesController.update` | [Fijar, cambiar y retirar la fecha de vencimiento](../../../openspec/specs/tasks/spec.md#requirement-fijar-cambiar-y-retirar-la-fecha-de-vencimiento) |
 | Cuándo una tarea está vencida | `Task.isOverdueOn()` · `models/task.ts` — **única definición del sistema** | [Cuándo una tarea está vencida](../../../openspec/specs/tasks/spec.md#requirement-cuándo-una-tarea-está-vencida) |
 | El día de referencia lo pone quien mira | `taskReferenceDayValidator`, obligatorio y sin valor por defecto | [El día de referencia lo pone quien mira](../../../openspec/specs/tasks/spec.md#requirement-el-día-de-referencia-lo-pone-quien-mira) |
 | La lista no lleva vencimiento | Dos transformers separados, no uno con campos opcionales | [La lista no lleva el vencimiento](../../../openspec/specs/tasks/spec.md#requirement-la-lista-no-lleva-el-vencimiento) |
+| Borrar cualquier tarea, sin permisos por responsable | `TasksController.destroy` | [Borrado de cualquier tarea](../../../openspec/specs/tasks/spec.md#requirement-borrado-de-cualquier-tarea) |
+| Borrado definitivo | `TasksController.destroy` borra la fila: sin columna `deleted_at` ni papelera, y sin ruta para recuperar | [El borrado es definitivo](../../../openspec/specs/tasks/spec.md#requirement-el-borrado-es-definitivo) |
+| Borrar lo que ya no existe | `findOrFail` en `TasksController.destroy`: `404`, nunca un `5xx` | [Borrar una tarea que ya no existe](../../../openspec/specs/tasks/spec.md#requirement-borrar-una-tarea-que-ya-no-existe) |
 | Acotar por estado | `listTasksValidator` y la rama de `TasksController.index` | [Acotar la lista por estado](../../../openspec/specs/tasks/spec.md#requirement-acotar-la-lista-por-estado) |
 | Borrar manda a la papelera, no quita la fila | `TasksController.destroy`: marca `tasks.deleted_at` (migración `add_deleted_at_to_tasks_table`). Cualquiera con sesión borra cualquier tarea | [change `add-task-trash`](../../../openspec/changes/add-task-trash/specs/tasks/spec.md#requirement-borrar-una-tarea-la-manda-a-la-papelera) |
 | Lo borrado no sale por ningún otro camino | **Por construcción, no por filtro en cada ruta**: `Task` lleva los hooks `before:find`/`before:fetch` (`Task.hideTrashed`) que excluyen lo borrado, y la papelera es otro modelo, `TrashedTask`, que solo ve lo borrado. Lista, filtros, `GET /tasks/:id`, `PATCH .../status` y `PUT .../due-date` lo heredan | [change `add-task-trash`](../../../openspec/changes/add-task-trash/specs/tasks/spec.md#requirement-lo-borrado-no-sale-por-ningún-otro-camino) |
