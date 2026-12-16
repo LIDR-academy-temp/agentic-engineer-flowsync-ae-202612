@@ -143,12 +143,12 @@ export interface Registry {
     methods: ["DELETE"]
     pattern: '/api/v1/tasks/:id'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/task').taskIdValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/task').taskIdValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/tasks_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tasks_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tasks_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'tasks.task_trash.restore': {
