@@ -24,13 +24,15 @@ de `POST /api/v1/auth/login` o de `POST /api/v1/auth/signup`.
 | `GET /tasks/:id` | `today=AAAA-MM-DD` en query, **obligatorio** | [`TasksController.show`](../../../backend/app/controllers/tasks_controller.ts) | `200` · la tarea con vencimiento |
 | `PATCH /tasks/:id/status` | `{ "status": "pending \| in_progress \| done" }` | [`TaskStatusesController.update`](../../../backend/app/controllers/task_statuses_controller.ts) | `200` · la tarea ya cambiada |
 | `PUT /tasks/:id/due-date` | `{ "dueDate": "AAAA-MM-DD" \| null, "today": "AAAA-MM-DD" }` | [`TaskDueDatesController.update`](../../../backend/app/controllers/task_due_dates_controller.ts) | `200` · la tarea con vencimiento |
-| `DELETE /tasks/:id` | — | [`TasksController.destroy`](../../../backend/app/controllers/tasks_controller.ts) | `200` · la tarea, ya en la papelera |
+| `DELETE /tasks/:id` | — | [`TasksController.destroy`](../../../backend/app/controllers/tasks_controller.ts) | `200` · la tarea, ya en la papelera. `422` si `id` no es un entero entre 1 y 2147483647 |
 | `GET /tasks/trash` | — | [`TaskTrashController.index`](../../../backend/app/controllers/task_trash_controller.ts) | `200` · la papelera |
 | `POST /tasks/:id/restore` | — | [`TaskTrashController.restore`](../../../backend/app/controllers/task_trash_controller.ts) | `200` · la tarea restaurada, con forma de lista |
 
 Toda respuesta con cuerpo va envuelta en `{ "data": ... }` por el serializer de
-[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts). La excepción es
-`DELETE /tasks/:id`, que responde `204` sin cuerpo: no devuelve la tarea que acaba de dejar de existir.
+[`providers/api_provider.ts`](../../../backend/providers/api_provider.ts), también la de
+`DELETE /tasks/:id`, que responde `200` con la tarea tal y como queda en la papelera. Si su `id` no es
+un entero entre 1 y 2147483647 (`taskIdValidator`), responde `422` con un error sobre `id` y no borra
+nada. Las demás rutas con `:id` no lo validan.
 
 ### Tres formas de tarea, no una
 
@@ -75,11 +77,7 @@ recorta a `id`, `fullName` e `initials` — nunca el email.
 Las ocho operaciones están anotadas con los decoradores de `@foadonis/openapi` sobre los propios
 controladores, así que el documento servido en **`/api.json`** (y la interfaz en `/api`) lleva el
 parámetro `status` con sus tres valores, el `today` (opcional en la lista, obligatorio en el detalle), los cuerpos de las escrituras y los
-códigos `200`/`201`/`204`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
-
-Una limitación de `@foadonis/openapi`: su generador emite siempre un `content` para cada respuesta,
-así que el `204` del borrado aparece con un `application/json` de esquema vacío. La descripción de
-esa respuesta dice que no lleva cuerpo, y el servidor no lo envía.
+códigos `200`/`201`/`401`/`404`/`422` de cada operación, cada uno con la forma de lo que devuelve.
 
 Las formas que se repiten viven en
 [`backend/app/openapi/schemas.ts`](../../../backend/app/openapi/schemas.ts) y se publican en

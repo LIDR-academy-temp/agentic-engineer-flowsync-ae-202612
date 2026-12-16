@@ -18,6 +18,21 @@ export const createTaskValidator = vine.create({
 })
 
 /**
+ * El identificador de la tarea en la URL: un entero que quepa en `tasks.id`. Sin
+ * esto, un `abc` llega hasta la consulta y sale como error de la base de datos.
+ *
+ * `parse()` deja pasar solo cifras, porque `vine.number()` convierte con
+ * `Number()` y daría por buenos `0x10`, `1e3` o `1.0`: en un borrado, `0x10`
+ * se llevaría la tarea 16.
+ */
+export const taskIdValidator = vine.create({
+  id: vine
+    .number()
+    .parse((value) => (/^\d+$/.test(String(value)) ? value : Number.NaN))
+    .range([1, 2147483647]),
+})
+
+/**
  * Cambiar el estado es lo único que este change permite modificar de una
  * tarea, y solo a uno de los tres valores del dominio. Cualquier otro es un
  * 422, no un estado nuevo.

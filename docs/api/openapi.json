@@ -791,6 +791,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "El identificador no es un entero entre 1 y 2147483647. No se borra nada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         },
         "parameters": [

@@ -773,6 +773,11 @@ El sistema SHALL mandar una tarea a la papelera cuando se envíe `DELETE /api/v1
 - **WHEN** se envía `DELETE /api/v1/tasks/:id` sin cabecera `Authorization` válida
 - **THEN** la respuesta es `401` y no se borra nada
 
+#### Scenario: Identificador que no es un número
+
+- **WHEN** se envía `DELETE /api/v1/tasks/abc`, o con cualquier otro `id` que no sea un entero entre 1 y 2147483647, con un token válido
+- **THEN** la respuesta es `422` con un error sobre el campo `id`, sin ningún detalle interno del sistema, y no se borra nada
+
 ### Requirement: Lo borrado no sale por ningún otro camino
 
 El sistema SHALL tratar una tarea que está en la papelera como inexistente para todo camino que no sea la propia papelera: NO SHALL aparecer en la lista, ni sin acotar ni acotada por ninguno de los estados; NO SHALL poder abrirse por su identificador; y NO SHALL poder cambiársele el estado ni la fecha de vencimiento. Esta garantía SHALL estar en el modelo de tarea y no en cada ruta, de modo que una ruta que se añada después la herede sin tener que acordarse de ella.

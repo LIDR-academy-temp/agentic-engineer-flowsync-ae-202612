@@ -2,6 +2,7 @@ import Task, { DEFAULT_LIST_STATUSES, TASK_STATUSES } from '#models/task'
 import {
   createTaskValidator,
   listTasksValidator,
+  taskIdValidator,
   taskReferenceDayValidator,
   toCalendarDay,
 } from '#validators/task'
@@ -225,8 +226,16 @@ export default class TasksController {
       'No existe ninguna tarea viva con ese identificador: no existe, o ya está en la papelera (borrarla dos veces no es un error distinto).',
     type: () => ErrorResponse,
   })
-  async destroy({ params, serialize }: HttpContext) {
-    const task = await Task.findOrFail(params.id)
+  @ApiResponse({
+    status: 422,
+    description: 'El identificador no es un entero entre 1 y 2147483647. No se borra nada.',
+    type: () => ValidationErrorResponse,
+  })
+  async destroy({ params, request, serialize }: HttpContext) {
+    // Se valida antes de buscar: un identificador que no es un número no puede
+    // llegar a la consulta.
+    const { id } = await request.validateUsing(taskIdValidator, { data: params })
+    const task = await Task.findOrFail(id)
 
     task.deletedAt = DateTime.now()
     await task.save()
