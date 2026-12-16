@@ -65,6 +65,21 @@ export default class Task extends TaskSchema {
   declare assignee: BelongsTo<typeof User>
 
   /**
+   * Las tareas vencidas en `referenceDay`, de todo el equipo o de una persona,
+   * de la más antigua a la más reciente. La base solo descarta las que no tienen
+   * fecha; cuáles están vencidas lo decide `isOverdueOn`.
+   */
+  static async overdueOn(referenceDay: string, assigneeId?: number): Promise<Task[]> {
+    const tasks = await this.query()
+      .whereNotNull('dueDate')
+      .if(assigneeId !== undefined, (query) => query.where('assigneeId', assigneeId!))
+      .orderBy('dueDate')
+      .orderBy('id')
+
+    return tasks.filter((task) => task.isOverdueOn(referenceDay))
+  }
+
+  /**
    * La fecha de vencimiento como día del calendario `AAAA-MM-DD`, o `null` si no
    * tiene.
    *
