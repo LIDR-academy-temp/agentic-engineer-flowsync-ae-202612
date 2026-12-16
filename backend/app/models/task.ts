@@ -26,6 +26,20 @@ export const DEFAULT_LIST_STATUSES = [
 ] as const satisfies readonly TaskStatus[]
 
 /**
+ * El día del calendario `AAAA-MM-DD` de un `Date`, tomando año, mes y día con los
+ * getters locales, que son los que usa el driver de PostgreSQL para construir el
+ * `Date` de una columna `date`. `toISOString()` pasaría por UTC y, con el proceso en
+ * un huso al este de UTC, daría el día anterior.
+ */
+function toLocalDay(date: Date): string {
+  const year = String(date.getFullYear()).padStart(4, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+/**
  * Una tarea viva: la que ve la lista, la que se abre, la que se modifica.
  *
  * **Lo que está en la papelera no existe para este modelo** (E2-10 CA-8c). No se
@@ -57,10 +71,8 @@ export default class Task extends TaskSchema {
    * `dueDate` no siempre trae lo que su tipo dice. Cuando la tarea se acaba de
    * modificar en memoria es el texto que se le asignó; cuando se lee de la base,
    * el driver de PostgreSQL convierte la columna `date` en un `Date` a medianoche
-   * **local** de ese día. Aquí se reducen las dos formas a la misma: del `Date` se
-   * toman año, mes y día con los getters locales, que son los que usó el driver
-   * para construirlo. `toISOString()` pasaría por UTC y, con el proceso en un huso
-   * al este de UTC, daría el día anterior.
+   * **local** de ese día. Aquí se reducen las dos formas a la misma, el `Date` con
+   * `toLocalDay`.
    *
    * Todo lo que lea la fecha de una tarea —la regla de vencida y la respuesta de
    * la API— la lee por aquí, nunca de `dueDate` directamente.
@@ -71,11 +83,7 @@ export default class Task extends TaskSchema {
     if (value === null || value === undefined) return null
     if (typeof value === 'string') return value
 
-    const year = String(value.getFullYear()).padStart(4, '0')
-    const month = String(value.getMonth() + 1).padStart(2, '0')
-    const day = String(value.getDate()).padStart(2, '0')
-
-    return `${year}-${month}-${day}`
+    return toLocalDay(value)
   }
 
   /**
