@@ -10,7 +10,7 @@ Hasta el paso 4 no se crea ningún fichero en `backend/database/migrations/`.
 
 ## 1. Mira el esquema real (convención 1)
 
-Por el servidor MCP `dbhub` (`search_objects`, `execute_sql`), **no** por `database/schema.ts` ni por los modelos. Necesita `make db-up` y `make db-readonly` hechos.
+Por el servidor MCP `postgres-lectura` (`list_objects`, `get_object_details`, `execute_sql`), **no** por `database/schema.ts` ni por los modelos. Necesita `make db-up` y `make db-rol-agente` hechos.
 
 - Tipo, nulabilidad, valor por defecto, claves y `CHECK` de las tablas y columnas que toca el cambio.
 - Los valores que hay de verdad en las columnas implicadas (`SELECT col, count(*) ... GROUP BY col`), no los que el código dice que debería haber.

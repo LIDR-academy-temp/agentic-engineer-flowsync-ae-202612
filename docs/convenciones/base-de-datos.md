@@ -6,7 +6,7 @@ Cada regla sale de algo que ya vimos en el proyecto, y el porqué va escrito al 
 
 ## 1. El esquema y los valores se miran en la base real, por el MCP
 
-Antes de escribir una consulta, un filtro o una migración, se consulta la base real por el servidor MCP `dbhub` (`search_objects`, `execute_sql`). El código dice cómo se llaman las columnas, no qué hay dentro.
+Antes de escribir una consulta, un filtro o una migración, se consulta la base real por el servidor MCP `postgres-lectura` (`list_objects`, `get_object_details`, `execute_sql`). El código dice cómo se llaman las columnas, no qué hay dentro.
 
 **Por qué.** El recuento de «tareas cerradas este mes» solo se pudo contestar bien mirando la base: `tasks.status` es un `varchar(255)` sin restricción alguna y no existe ninguna columna que diga cuándo se cerró una tarea. Ninguna de las dos cosas se ve en `database/schema.ts` ni en los modelos.
 

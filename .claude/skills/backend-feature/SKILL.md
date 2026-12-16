@@ -1,6 +1,6 @@
 ---
 name: backend-feature
-description: Procedimiento obligatorio para cualquier tarea de backend de FlowSync. Explora el Requirement y el código, propone un plan con una fila por capa y se para a esperar aprobación. Después escribe los tests de contrato con el subagente test-writer, comprueba el rojo, los congela por su huella, implementa con el subagente implementer hasta el verde y cierra comprobando la base por dbhub, el contrato OpenAPI y la colección de Postman. Usar siempre que una tarea toque el backend, aunque nadie lo pida.
+description: Procedimiento obligatorio para cualquier tarea de backend de FlowSync. Explora el Requirement y el código, propone un plan con una fila por capa y se para a esperar aprobación. Después escribe los tests de contrato con el subagente test-writer, comprueba el rojo, los congela por su huella, implementa con el subagente implementer hasta el verde y cierra comprobando la base por postgres-lectura, el contrato OpenAPI y la colección de Postman. Usar siempre que una tarea toque el backend, aunque nadie lo pida.
 ---
 # Una funcionalidad de backend, de Requirement a verde
 
@@ -12,13 +12,13 @@ Rutas: `make` desde la **raíz** del repo. `node ace` solo funciona desde **`bac
 
 - Rama: la de `CLAUDE.md` («Reglas de proceso»). Si estás en `main` o en una `sN/*`, crea `feat/<slug>`. Si ya es una rama de trabajo, sigues en ella.
 - Mira `git status --short` y apunta lo que ya estaba sin commitear. No es de esta tarea, y los subagentes no deben tocarlo.
-- Bases: `make db-up`. Para el MCP `dbhub` hace falta además `make db-readonly`, una vez.
+- Bases: `make db-up`. Para el MCP `postgres-lectura` hace falta además `make db-rol-agente`, una vez.
 
 ## 1. Explorar
 
 - Lee el Requirement entero en `openspec/specs/<capability>/spec.md`, o en el delta del change si viene de uno. Cuenta sus Scenarios: habrá **un test por Scenario**. Si la tarea solo cubre algunos Requirements, apunta cuáles quedan fuera.
 - Lee el código que toca: rutas de `start/routes.ts`, controladores, modelos, validadores y transformers de la capability, `app/openapi/schemas.ts`, factories y seeders, y los tests que ya hay en `backend/tests/`.
-- Mira el esquema real por el MCP `dbhub` (`search_objects`, `execute_sql`), no por `database/schema.ts` (convención 1 de `docs/convenciones/base-de-datos.md`).
+- Mira el esquema real por el MCP `postgres-lectura` (`list_objects`, `get_object_details`, `execute_sql`), no por `database/schema.ts` (convención 1 de `docs/convenciones/base-de-datos.md`).
 - Decide las **piezas de contrato** que los tests van a fijar y que la implementación tendrá que respetar: método y ruta, códigos de estado, forma del cuerpo y, si los tests comprueban «no se crea nada» en la base, **el nombre de la tabla y de sus columnas**. Si no se fijan ahora, quien escribe los tests y quien implementa eligen nombres distintos.
 
 ## 2. Plan, y PARA
@@ -106,15 +106,15 @@ Si la huella no cuadra, la implementación no se da por buena aunque esté en ve
 
 ## 8. Cierre
 
-### 8.1 La base de desarrollo, por el MCP `dbhub`
+### 8.1 La base de desarrollo, por el MCP `postgres-lectura`
 
 `make test` ya ha migrado también la base de desarrollo (`make migrate` migra las dos). Primero lanza el seeder, desde `backend/`: `node ace db:seed --files=database/seeders/<nombre>_seeder.ts`. Lánzalo dos veces: la segunda no debe crear nada.
 
-Después, por `dbhub` (no por `psql`):
-- `search_objects`: la tabla existe, con sus columnas, tipos, nulabilidad, claves foráneas y `CHECK`, tal como decía el plan;
+Después, por `postgres-lectura` (no por `psql`):
+- `get_object_details`: la tabla existe, con sus columnas, tipos, nulabilidad, claves foráneas y `CHECK`, tal como decía el plan;
 - `execute_sql`: las filas que ha dejado el seeder (recuento y una muestra), iguales tras la segunda ejecución.
 
-Si `dbhub` da permiso denegado sobre la tabla nueva, ejecuta `make db-readonly` y vuelve a intentarlo.
+Si `postgres-lectura` da permiso denegado sobre la tabla nueva, ejecuta `make db-rol-agente` y vuelve a intentarlo.
 
 ### 8.2 El contrato
 
@@ -142,7 +142,7 @@ Si las herramientas de `postman` no están cargadas, no responden o devuelven er
 - Tabla capa → archivo → comando con que se creó, incluidas las capas declaradas como innecesarias.
 - Tabla Scenario → estado en rojo (con el motivo) → estado en verde.
 - La huella: `shasum -c` en OK.
-- Lo visto por `dbhub` (tabla, columnas, filas del seeder), el resultado de `openapi:check` y el de Postman.
+- Lo visto por `postgres-lectura` (tabla, columnas, filas del seeder), el resultado de `openapi:check` y el de Postman.
 - Disputas, decisiones abiertas y todo lo que se hizo fuera del plan.
 
 Esta skill **no hace commit**. El commit, el PR y el `adversarial-reviewer` siguen las «Reglas de proceso» de `CLAUDE.md`.

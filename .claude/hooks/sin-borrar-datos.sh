@@ -15,9 +15,9 @@
 #     volume rm`, `rm -rf` sobre el volumen, `drop`/`truncate` partidos en dos
 #     cadenas, o un script (`npm run`, `make`, `node script.js`) que lo haga
 #     por dentro.
-#   - Todo lo que se haga por el servidor MCP (`dbhub`): no pasa por Bash, así
+#   - Todo lo que se haga por el servidor MCP (`postgres-lectura`): no pasa por Bash, así
 #     que este hook ni se entera.
-# Por eso el candado de verdad es el ROL: `flowsync_ro` solo tiene SELECT y no
+# Por eso el candado de verdad es el ROL: `agente_lectura` solo tiene SELECT y no
 # puede borrar nada aunque este hook falle. Esto solo atrapa el descuido obvio.
 set -uo pipefail
 
