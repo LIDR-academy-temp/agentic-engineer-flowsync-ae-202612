@@ -34,3 +34,7 @@ eval-harness/evals/results/
 
 .claude/.headroom_wrap_settings.lock
 .serena/
+
+# Variables de los graders de Hurl (evals/ y tests/api/)
+tests/api/local.env
+evals/salidas/
